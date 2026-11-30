@@ -9,8 +9,8 @@
 
 import std;
 import os;
-import lib.aoc;
-import lib.days;
+import src.aoc.template;
+import src.days;
 
 fn require_day(day: i64) {
     guard contains(days::ALL, day) else {

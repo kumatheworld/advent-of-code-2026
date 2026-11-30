@@ -9,7 +9,7 @@
 //
 // It runs scaffold.goose or solve.goose as a child process, so scaffolding
 // still works while a solution does not compile. Before running solutions it
-// brings lib/days.goose up to date with src/, so adding, renaming or deleting
+// brings src/days.goose up to date with src/, so adding, renaming or deleting
 // a day module by hand needs no extra step. Add --release to day, all,
 // test or submit to build solve.goose natively with optimizations
 // (goose build) instead of running it in-process; it is rebuilt only when
@@ -17,8 +17,8 @@
 
 import std;
 import os;
-import lib.aoc;
-import lib.registry;
+import src.aoc.template;
+import src.aoc.registry;
 
 // Rebuilds build/solve only when a Goose source or sidecar is newer than it.
 let RELEASE_BUILD = """
