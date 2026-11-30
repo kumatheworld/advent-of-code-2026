@@ -1,13 +1,13 @@
-// Generates lib/days.goose, the registry through which solve.goose reaches
+// Generates src/days.goose, the registry through which solve.goose reaches
 // every day's module in src/. The registry is plain Goose, since a program
 // is compiled whole and has no other way to find the days.
 
 import std;
 import os;
-import lib.aoc;
+import .template;
 namespace registry;
 
-let DAYS_FILE = "lib/days.goose";
+let DAYS_FILE = "src/days.goose";
 
 // The days that have a module in `root`/src/, in order.
 fn existing_days(root: const u8[:]) -> i64[>..] {
@@ -24,17 +24,17 @@ fn existing_days(root: const u8[:]) -> i64[>..] {
     return days;
 }
 
-// The source of lib/days.goose, which dispatches to every day in `days`.
+// The source of src/days.goose, which dispatches to every day in `days`.
 fn registry_source(days: i64[:]) -> u8[>..] {
     var s: u8[>..] = [];
     s.append("""
-        // Generated from the modules in src/ by lib/registry.goose: do not edit.
+        // Generated from the modules in src/ by src/aoc/registry.goose: do not edit.
         // goose aoc.goose rewrites it whenever a day is added or removed.
 
-        import lib.aoc;
+        import .aoc.template;
 
         """);
-    for d in days { format(s, "import src.day", aoc::pad2(d), ";\n"); }
+    for d in days { format(s, "import .day", aoc::pad2(d), ";\n"); }
     s.append("""
 
         namespace days;
@@ -82,7 +82,7 @@ fn registry_source(days: i64[:]) -> u8[>..] {
     return s;
 }
 
-// Rewrites lib/days.goose from the modules in src/ if it is out of date.
+// Rewrites src/days.goose from the modules in src/ if it is out of date.
 // `root` is the repository directory, with a trailing separator, or "" for
 // the current directory. Prints what it did; with `verbose` false, only when
 // it changed the file.

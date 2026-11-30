@@ -6,8 +6,8 @@
 
 import std;
 import os;
-import lib.aoc;
-import lib.registry;
+import src.aoc.template;
+import src.aoc.registry;
 
 // A new day's module. {day} stands for the day's number, {dd} for its two
 // digits.
@@ -15,7 +15,7 @@ let DAY_TEMPLATE = """
     // Advent of Code, day {day}.
 
     import std;
-    import lib.aoc;
+    import .aoc.template;
     namespace day{dd};
 
     fn part1(input: const u8[:]) -> u8[>..] {

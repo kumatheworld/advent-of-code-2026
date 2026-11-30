@@ -1,7 +1,7 @@
-// Generated from the modules in src/ by lib/registry.goose: do not edit.
+// Generated from the modules in src/ by src/aoc/registry.goose: do not edit.
 // goose aoc.goose rewrites it whenever a day is added or removed.
 
-import lib.aoc;
+import .aoc.template;
 
 namespace days;
 

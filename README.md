@@ -69,7 +69,7 @@ goose aoc.goose -- scaffold 1
 # output:
 # Created module src/day01.goose
 # Created empty example data/examples/01-1.txt
-# Updated day registry lib/days.goose
+# Updated day registry src/days.goose
 #
 # Downloading input...
 # Downloaded input for day 1 to data/inputs/01.txt
@@ -85,7 +85,7 @@ This creates:
 - an empty example file `data/examples/01-1.txt`;
 - the downloaded input `data/inputs/01.txt`.
 
-It also regenerates `lib/days.goose`, the registry that the `day`, `all`,
+It also regenerates `src/days.goose`, the registry that the `day`, `all`,
 `test` and `submit` commands dispatch through. Don't edit that file:
 `aoc.goose` rebuilds it from the `src/dayDD.goose` files whenever they
 change, so you can also add, rename or delete a day module by hand.
@@ -207,7 +207,7 @@ goose aoc.goose -- day 1 --release
 ### ➡️ Format code
 
 ```sh
-goose format src lib aoc.goose scaffold.goose solve.goose
+goose format src aoc.goose scaffold.goose solve.goose
 ```
 
 ## Project structure
@@ -220,11 +220,11 @@ advent-of-code-goose/
 ├── aoc.build            # Sidecars: which C library to open on Linux
 ├── scaffold.build
 ├── solve.build
-├── lib/
-│   ├── aoc.goose        # Shared helpers: inputs, answers, tests, the website
-│   ├── registry.goose   # Generates days.goose from src/
-│   └── days.goose       # Generated day registry
 ├── src/
+│   ├── aoc/
+│   │   ├── template.goose  # Shared helpers: inputs, answers, tests, the website
+│   │   └── registry.goose  # Generates days.goose from the day modules
+│   ├── days.goose       # Generated day registry
 │   ├── day01.goose      # Day 1 solution
 │   └── ...
 ├── data/
@@ -241,10 +241,18 @@ advent-of-code-goose/
 `scaffold.goose` does not import the solutions, so you can scaffold and
 download a new day even while another day's code doesn't compile.
 
-Goose has no HTTP client, so `lib/aoc.goose` runs `curl` through the C
-library's `popen`, bound with an `extern "c"` block. `aoc.goose` starts the
-other programs with `system`, quoting every argument for the shell. No C code needs to be
-compiled for that.
+Files under `src/` import each other with relative imports
+(`import .aoc.template;`), so each of them also checks on its own. Your
+editor's Goose language server needs no project configuration: open any
+file and its errors are right.
+
+The three programs stay at the root because Goose resolves `import src.x;`
+from the program's own folder and cannot import from a parent folder.
+
+Goose has no HTTP client, so `src/aoc/template.goose` runs `curl` through
+the C library's `popen`, bound with an `extern "c"` block. `aoc.goose`
+starts the other programs with `system`, quoting every argument for the
+shell. No C code needs to be compiled for that.
 
 ## Useful parts of the standard library
 
