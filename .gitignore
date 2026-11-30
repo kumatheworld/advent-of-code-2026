@@ -1,0 +1,10 @@
+# Secrets and personal puzzle data: Advent of Code asks not to share inputs.
+session.cookie
+data/inputs/
+data/.submit-*
+data/submissions.txt
+
+# Build output
+build/
+*.c
+.DS_Store
