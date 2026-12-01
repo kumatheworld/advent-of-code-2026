@@ -2,15 +2,19 @@
 // goose aoc.goose rewrites it whenever a day is added or removed.
 
 import .aoc.template;
+import .day01;
 
 namespace days;
 
 // The days with a solution, in order.
-let ALL: i64[] = [];
+let ALL: i64[] = [1];
 
 // Runs `part` of `day` on `input`. False if there is no such day.
 fn solve(day: i64, part: i64, input: const u8[:], out: u8[>..]&) -> bool {
     match day {
+        1 => {
+            if part == 1 { out.append(day01::part1(input)); } else { out.append(day01::part2(input)); }
+        },
         _ => { return false; },
     }
     return true;
@@ -19,6 +23,7 @@ fn solve(day: i64, part: i64, input: const u8[:], out: u8[>..]&) -> bool {
 // Runs the tests of `day`. False if there is no such day.
 fn test(day: i64, t: aoc::Tests&) -> bool {
     match day {
+        1 => { day01::tests(t); },
         _ => { return false; },
     }
     return true;
