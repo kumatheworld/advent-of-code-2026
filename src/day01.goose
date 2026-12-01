@@ -1,11 +1,33 @@
 // Advent of Code, day 1.
 
+import dictionary;
 import std;
 import .aoc.template;
 namespace day01;
 
+struct Counter { id: i64, count: u64 }
+
 fn part1(input: const u8[:]) -> u8[>..] {
-    return aoc::unsolved();
+    var d = dictionary<i64, u64> {};
+    each_split(input, '\n') {
+        let n, ok = it.trim().parse_int();
+        let u = d.get(n);
+        if u == null {
+            d.insert(n, 1);
+        } else {
+            d.insert(n, u + 1);
+        }
+    };
+
+    var c: Counter[>..] = [];
+    d.each() { k, v =>
+        c.push(Counter { k, v })
+    }
+    c.sort() { a, b => a.count > b.count }
+
+    var answer = [];
+    answer.format(c[0].id * c[1].id * c[2].id);
+    return answer;
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
