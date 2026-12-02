@@ -3,17 +3,21 @@
 
 import .aoc.template;
 import .day01;
+import .day02;
 
 namespace days;
 
 // The days with a solution, in order.
-let ALL: i64[] = [1];
+let ALL: i64[] = [1, 2];
 
 // Runs `part` of `day` on `input`. False if there is no such day.
 fn solve(day: i64, part: i64, input: const u8[:], out: u8[>..]&) -> bool {
     match day {
         1 => {
             if part == 1 { out.append(day01::part1(input)); } else { out.append(day01::part2(input)); }
+        },
+        2 => {
+            if part == 1 { out.append(day02::part1(input)); } else { out.append(day02::part2(input)); }
         },
         _ => { return false; },
     }
@@ -24,6 +28,7 @@ fn solve(day: i64, part: i64, input: const u8[:], out: u8[>..]&) -> bool {
 fn test(day: i64, t: aoc::Tests&) -> bool {
     match day {
         1 => { day01::tests(t); },
+        2 => { day02::tests(t); },
         _ => { return false; },
     }
     return true;
