@@ -49,5 +49,12 @@ fn tests(t: aoc::Tests&) {
     t.check("part 1, example 2", part1(example2), "11");
     t.check("part 1, example 3", part1(example3), "30");
     t.check("part 1, example 4", part1(example4), "35");
-    t.check("part 2, example 1", part2(example1), "");
+    let example5 = aoc::read_example(2, 5);
+    let example6 = aoc::read_example(2, 6);
+    let example7 = aoc::read_example(2, 7);
+    let example8 = aoc::read_example(2, 8);
+    t.check("part 2, example 5", part2(example5), "32");
+    t.check("part 2, example 6", part2(example6), "33");
+    t.check("part 2, example 7", part2(example7), "55");
+    t.check("part 2, example 8", part2(example8), "103");
 }
