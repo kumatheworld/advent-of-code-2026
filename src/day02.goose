@@ -5,27 +5,28 @@ import std;
 import .aoc.template;
 namespace day02;
 
+const colors = "roygbv";
+
 // Can dictionaries be initialized with items so the following would be unnecessary?
 fn create_color2position() -> dictionary<u8, u8> {
     var d = dictionary<u8, u8> {};
-    d.insert('r', 0);
-    d.insert('o', 1);
-    d.insert('y', 2);
-    d.insert('g', 3);
-    d.insert('b', 4);
-    d.insert('v', 5);
+    var i: u8 = 0; // Is there an equivalent to Python's enumerate()?
+    for c in colors {
+        d.insert(c, i);
+        i++;
+    }
     return d;
 }
 
 fn part1(input: const u8[:]) -> u8[>..] {
     let d = create_color2position();
     var dist = 0;
-    var curr = 0;
+    var pos = 0;
     for c in input.trim() {
         let next = d.get(c);
         if next != null {
-            dist += (next - curr - 1) % d.count + 1;
-            curr = next;
+            dist += (next - pos - 1) % d.count + 1;
+            pos = next;
         }
     }
 
