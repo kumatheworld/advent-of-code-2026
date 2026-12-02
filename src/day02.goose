@@ -38,9 +38,9 @@ fn part1(input: const u8[:]) -> u8[>..] {
 fn part2(input: const u8[:]) -> u8[>..] {
     let s = input.trim();
     var stride = colors.len;
-    for c in colors[1..] {
+    for i in 1..colors.len + 1 {
         stride--;
-        if s.contains(c) {
+        if s.contains(colors[i % colors.len]) {
             break;
         }
     }
