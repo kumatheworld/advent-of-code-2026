@@ -1,11 +1,37 @@
 // Advent of Code, day 2.
 
+import dictionary;
 import std;
 import .aoc.template;
 namespace day02;
 
+// Can dictionaries be initialized with items so the following would be unnecessary?
+fn create_color2position() -> dictionary<u8, u8> {
+    var d = dictionary<u8, u8> {};
+    d.insert('r', 0);
+    d.insert('o', 1);
+    d.insert('y', 2);
+    d.insert('g', 3);
+    d.insert('b', 4);
+    d.insert('v', 5);
+    return d;
+}
+
 fn part1(input: const u8[:]) -> u8[>..] {
-    return aoc::unsolved();
+    let d = create_color2position();
+    var dist = 0;
+    var curr = 0;
+    for c in input.trim() {
+        let next = d.get(c);
+        if next != null {
+            dist += (next - curr - 1) % d.count + 1;
+            curr = next;
+        }
+    }
+
+    var answer = [];
+    answer.format(dist);
+    return answer;
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
