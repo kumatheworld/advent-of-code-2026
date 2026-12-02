@@ -1,7 +1,4 @@
-// Advent of Code, day 2.
-
 import dictionary;
-import std;
 import .aoc.template;
 namespace day02;
 
