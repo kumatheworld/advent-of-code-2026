@@ -36,7 +36,34 @@ fn part1(input: const u8[:]) -> u8[>..] {
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
-    return aoc::unsolved();
+    var counter = dictionary<u8, u16> {};
+    for c in colors {
+        counter.insert(c, 0);
+    }
+    for c in input.trim() {
+        let count = counter.get(c);
+        if count != null {
+            counter.insert(c, count + 1);
+        }
+    }
+
+    var dist = 0;
+    var last_nonzero = 0;
+    for i in colors.len {
+        let idx = (colors.len - i) % colors.len; // order the colors like "roygbv" -> "rvbgyo"
+        let count = counter.get(colors[idx]);
+        if count != null {
+            dist += colors.len * count;
+            if count != 0 {
+                last_nonzero = i;
+            }
+        }
+    }
+    dist -= last_nonzero;
+
+    var answer = [];
+    answer.format(dist);
+    return answer;
 }
 
 // Checks against the examples in data/examples/02-N.txt.
