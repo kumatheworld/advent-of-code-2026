@@ -2,28 +2,6 @@ import .aoc.template;
 import .utils;
 namespace day03;
 
-type matsize = i16;
-struct Matrix<T> { const a: T[], const m: matsize, const n: matsize } // Editor complains: unknown type: T (goose)
-
-fn read_matrix<T, F>(input: const u8[:]) -> Matrix<T> {
-    let lines = input.trim();
-    var a: T[>..]  = [];
-    var m: matsize = 0;
-    var n: matsize = 0;
-    each_split(lines, '\n') {
-        for c in it.trim() {
-            a.push(F(c));
-        }
-        m += 1;
-        n = it.len as matsize;
-    }
-    return Matrix<T> { a, m, n }
-}
-
-fn get(mat: const Matrix<T>&, i: const matsize, j: const matsize) -> T {
-    return mat.a[mat.m * i + j];
-}
-
 fn part1(input: const u8[:]) -> u8[>..] {
     let mat = input.read_matrix<bool>() { it == '#' };
     var count = 0;
