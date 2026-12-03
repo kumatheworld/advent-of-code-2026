@@ -1,5 +1,6 @@
 import dictionary;
 import .aoc.template;
+import .utils;
 namespace day01;
 
 struct Counter { id: i64, count: u64 }
@@ -22,9 +23,7 @@ fn common<F>(input: const u8[:]) -> u8[>..] {
     }
     c.sort() { a, b => F(a, b) }
 
-    var answer = [];
-    answer.format(c[0].id * c[1].id * c[2].id);
-    return answer;
+    return to_string(c[0].id * c[1].id * c[2].id);
 }
 
 fn part1(input: const u8[:]) -> u8[>..] {
