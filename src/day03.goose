@@ -2,7 +2,7 @@ import .aoc.template;
 import .utils;
 namespace day03;
 
-type matsize = u16;
+type matsize = i16;
 struct Matrix<T> { const a: T[], const m: matsize, const n: matsize } // Editor complains: unknown type: T (goose)
 
 fn read_matrix<T, F>(input: const u8[:]) -> Matrix<T> {
@@ -43,7 +43,23 @@ fn part1(input: const u8[:]) -> u8[>..] {
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
-    return aoc::unsolved();
+    let mat = input.read_matrix<bool>() { it == '#' };
+    var count = 0;
+    for i in mat.m - 1 {
+        for j in mat.n - 1 {
+            if !mat.get(i, j) {
+                continue;
+            }
+            for i1 in i + 1..min(mat.m, mat.n + i - j) {
+                for j1 in max(0, j + i1 - mat.m + 1)..j + 1 {
+                    if mat.get(i1, j1) && mat.get(i + j - j1, j + i1 - i) && mat.get(i1 + j - j1, j1 + i1 - i) {
+                        count++;
+                    }
+                }
+            }
+        }
+    }
+    return count.to_string();
 }
 
 // Checks against the examples in data/examples/03-N.txt.
