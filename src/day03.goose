@@ -36,7 +36,6 @@ fn part2(input: const u8[:]) -> u8[>..] {
             }
         }
     };
-    return count.to_string();
 }
 
 // Checks against the examples in data/examples/03-N.txt.
