@@ -2,7 +2,7 @@ import .aoc.template;
 import .utils;
 namespace day03;
 
-fn part1(input: const u8[:]) -> u8[>..] {
+fn common<F>(input: const u8[:]) -> u8[>..] {
     let mat = input.read_matrix<bool>() { it == '#' };
     var count = 0;
     for i in mat.m - 1 {
@@ -10,33 +10,32 @@ fn part1(input: const u8[:]) -> u8[>..] {
             if !mat.get(i, j) {
                 continue;
             }
-            for k in 1..min(mat.m - i, mat.n - j) {
-                if mat.get(i + k, j) && mat.get(i, j + k) && mat.get(i + k, j + k) {
-                    count++;
-                }
-            }
+            F(&mat, i, j, &count);
         }
     }
     return count.to_string();
 }
 
-fn part2(input: const u8[:]) -> u8[>..] {
-    let mat = input.read_matrix<bool>() { it == '#' };
-    var count = 0;
-    for i in mat.m - 1 {
-        for j in mat.n - 1 {
-            if !mat.get(i, j) {
-                continue;
+fn part1(input: const u8[:]) -> u8[>..] {
+    return common(input) { mat, i, j, count =>
+        for k in 1..min(mat.m - i, mat.n - j) {
+            if mat.get(i + k, j) && mat.get(i, j + k) && mat.get(i + k, j + k) {
+                count++;
             }
-            for i1 in i + 1..min(mat.m, mat.n + i - j) {
-                for j1 in max(0, j + i1 - mat.m + 1)..j + 1 {
-                    if mat.get(i1, j1) && mat.get(i + j - j1, j + i1 - i) && mat.get(i1 + j - j1, j1 + i1 - i) {
-                        count++;
-                    }
+        }
+    };
+}
+
+fn part2(input: const u8[:]) -> u8[>..] {
+    return common(input) { mat, i, j, count =>
+        for i1 in i + 1..min(mat.m, mat.n + i - j) {
+            for j1 in max(0, j + i1 - mat.m + 1)..j + 1 {
+                if mat.get(i1, j1) && mat.get(i + j - j1, j + i1 - i) && mat.get(i1 + j - j1, j1 + i1 - i) {
+                    count++;
                 }
             }
         }
-    }
+    };
     return count.to_string();
 }
 
