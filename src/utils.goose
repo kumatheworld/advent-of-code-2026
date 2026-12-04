@@ -1,5 +1,5 @@
 type matsize = i16;
-struct Matrix<T> { const a: T[], const m: matsize, const n: matsize }
+struct Matrix<T> { a: T[], m: matsize, n: matsize }
 
 fn read_matrix<T, F>(input: const u8[:]) -> Matrix<T> {
     let lines = input.trim();
