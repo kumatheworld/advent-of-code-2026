@@ -19,10 +19,9 @@ fn part1(input: const u8[:]) -> u8[>..] {
     var pos = 0;
     for c in input.trim() {
         let next = d.get(c);
-        if next != null {
-            dist += (next - pos - 1) % d.count + 1;
-            pos = next;
-        }
+        guard next != null;
+        dist += (next - pos - 1) % d.count + 1;
+        pos = next;
     }
     return dist.str();
 }
