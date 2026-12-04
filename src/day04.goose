@@ -1,8 +1,35 @@
 import .aoc.template;
+import .utils;
 namespace day04;
 
+fn is_feasible(stride: i64, line: u8[:]) -> bool {
+    for initial in stride {
+        var c0 = '?';
+        each_step(initial, line.len, stride) {
+            let c = line[it];
+            if c0 == '?' {
+                c0 = c;
+            }
+            if c != '?' && c != c0 {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 fn part1(input: const u8[:]) -> u8[>..] {
-    return aoc::unsolved();
+    var count = 0;
+    input.trim().each_split('\n') {
+        let line = it.trim();
+        for stride in 1..line.len + 1 {
+            if stride.is_feasible(line) {
+                count += stride;
+                break;
+            }
+        }
+    }
+    return count.to_string();
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {

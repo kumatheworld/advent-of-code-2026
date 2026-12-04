@@ -25,3 +25,9 @@ fn to_string(x) -> u8[] {
     y.format(x);
     return y;
 }
+
+// https://aardappel.github.io/goose/docs/reference.html#function-values
+fn each_step<F>(lo: i64, hi: i64, step: i64 = 1) {
+    var i = lo;
+    while i < hi { F(i); i += step; }
+}
