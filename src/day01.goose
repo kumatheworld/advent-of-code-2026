@@ -7,7 +7,7 @@ struct Counter { id: i64, count: u64 }
 
 fn common<F>(input: const u8[:]) -> u8[>..] {
     var d = dictionary<i64, u64> {};
-    each_split(input.trim(), '\n') {
+    input.trim().each_split('\n') {
         let n, ok = it.trim().parse_int();
         let u = d.get(n);
         if u == null {

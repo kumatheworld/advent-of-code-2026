@@ -6,7 +6,7 @@ fn read_matrix<T, F>(input: const u8[:]) -> Matrix<T> {
     var a: T[>..]  = [];
     var m: matsize = 0;
     var n: matsize = 0;
-    each_split(lines, '\n') {
+    lines.each_split('\n') {
         for c in it.trim() {
             a.push(F(c));
         }
