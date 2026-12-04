@@ -10,7 +10,7 @@ fn common<F>(input: const u8[:]) -> u8[>..] {
             if !mat.get(i, j) {
                 continue;
             }
-            F(&mat, i, j, &count);
+            F(mat, i, j, &count); // No need to do &mat?
         }
     }
     return count.str();
