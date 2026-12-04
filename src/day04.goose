@@ -32,7 +32,7 @@ fn part1(input: const u8[:]) -> u8[>..] {
     input.trim().each_split('\n') {
         count += min_instructions(it.trim());
     }
-    return count.to_string();
+    return count.str();
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
@@ -40,7 +40,7 @@ fn part2(input: const u8[:]) -> u8[>..] {
     input.trim().each_split('\n') {
         line.append(it.trim());
     }
-    return min_instructions(line).to_string();
+    return min_instructions(line).str();
 }
 
 // Checks against the examples in data/examples/04-N.txt.

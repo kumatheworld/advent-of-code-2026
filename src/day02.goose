@@ -1,6 +1,5 @@
 import dictionary;
 import .aoc.template;
-import .utils;
 namespace day02;
 
 const colors = "roygbv";
@@ -25,7 +24,7 @@ fn part1(input: const u8[:]) -> u8[>..] {
             pos = next;
         }
     }
-    return dist.to_string();
+    return dist.str();
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
@@ -37,7 +36,7 @@ fn part2(input: const u8[:]) -> u8[>..] {
             break;
         }
     }
-    return to_string(colors.len * s.len - stride);
+    return str(colors.len * s.len - stride);
 }
 
 // Checks against the examples in data/examples/02-N.txt.

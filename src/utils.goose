@@ -20,12 +20,6 @@ fn get(mat: const Matrix<T>&, i: const matsize, j: const matsize) -> T {
     return mat.a[mat.m * i + j];
 }
 
-fn to_string(x) -> u8[] {
-    var y = [];
-    y.format(x);
-    return y;
-}
-
 // https://aardappel.github.io/goose/docs/reference.html#function-values
 fn each_step<F>(lo: i64, hi: i64, step: i64 = 1) {
     var i = lo;
