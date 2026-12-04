@@ -36,7 +36,6 @@ fn part1(input: const u8[:]) -> u8[>..] {
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
-    var count = 0;
     var line: u8[>..] = "";
     input.trim().each_split('\n') {
         line.append(it.trim());
