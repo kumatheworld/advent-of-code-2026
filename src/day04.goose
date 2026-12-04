@@ -33,7 +33,17 @@ fn part1(input: const u8[:]) -> u8[>..] {
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
-    return aoc::unsolved();
+    var count = 0;
+    var line: u8[>..] = "";
+    input.trim().each_split('\n') {
+        line.append(it.trim());
+    }
+    for stride in 1..line.len + 1 {
+        if stride.is_feasible(line) {
+            return stride.to_string();
+        }
+    }
+    return "";
 }
 
 // Checks against the examples in data/examples/04-N.txt.
