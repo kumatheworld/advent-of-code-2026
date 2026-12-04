@@ -18,16 +18,19 @@ fn is_feasible(stride: i64, line: u8[:]) -> bool {
     return true;
 }
 
+fn min_instructions(line: u8[:]) -> i64 {
+    for stride in 1..line.len {
+        if stride.is_feasible(line) {
+            return stride;
+        }
+    }
+    return line.len;
+}
+
 fn part1(input: const u8[:]) -> u8[>..] {
     var count = 0;
     input.trim().each_split('\n') {
-        let line = it.trim();
-        for stride in 1..line.len + 1 {
-            if stride.is_feasible(line) {
-                count += stride;
-                break;
-            }
-        }
+        count += min_instructions(it.trim());
     }
     return count.to_string();
 }
@@ -38,12 +41,7 @@ fn part2(input: const u8[:]) -> u8[>..] {
     input.trim().each_split('\n') {
         line.append(it.trim());
     }
-    for stride in 1..line.len + 1 {
-        if stride.is_feasible(line) {
-            return stride.to_string();
-        }
-    }
-    return "";
+    return min_instructions(line).to_string();
 }
 
 // Checks against the examples in data/examples/04-N.txt.
