@@ -53,8 +53,7 @@ fn press_buttons<F>(results: i64[>..]&, ops: const u16[:]) {
                     var place = 1;
                     var o = 0;
                     while rr > 0 {
-                        let masked = rr & 7;
-                        o += place * masked;
+                        o += place * (rr & 7);
                         rr >>= 3;
                         place *= 10;
                     }
