@@ -95,7 +95,7 @@ fn part2(input: const u8[:]) -> u8[>..] {
         let results_len = results.len;
         results.press_buttons(ops) { it < 10000 };
         if results.len == results_len {
-            break
+            break;
         }
     }
     return results.sum().str();
