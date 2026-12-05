@@ -68,10 +68,40 @@ fn press_buttons<F>(results: i64[>..]&, ops: const u16[:]) {
         }
     }
 
-    // Merge could be faster by sorting news first and merging the arrays in linear time
-    results.append(news);
-    results.sort();
-    results.dedup();
+    // The following is functionally the same as:
+    // results.append(news);
+    // results.sort();
+    // results.dedup();
+    news.sort();
+    news.dedup();
+    let rc: i64[>..] = results.copy();
+    results.clear();
+    var i = 0;
+    var j = 0;
+    var u = -1;
+    for _ in rc.len + news.len {
+        let v = min(rc[i], news[j]);
+        if u < v {
+            results.push(v);
+            u = v;
+        }
+        if rc[i] < news[j] {
+            i++;
+        } else if rc[i] == news[j] {
+            i++;
+            j++;
+        } else if rc[i] > news[j] {
+            j++;
+        }
+        if i == rc.len {
+            results.append(news[j..]);
+            break;
+        }
+        if j == news.len {
+            results.append(rc[i..]);
+            break;
+        }
+    }
 }
 
 fn part1(input: const u8[:]) -> u8[>..] {
