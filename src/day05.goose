@@ -1,7 +1,7 @@
 import .aoc.template;
 namespace day05;
 
-fn part1(input: const u8[:]) -> u8[>..] {
+fn parse_ops(input: const u8[:]) -> u16[>..] {
     var ops: u16[>..] = []; // encode each operation in 16 bits
     input.trim().each_split(' ') {
         let s = it[1..it.len - 1];
@@ -24,53 +24,62 @@ fn part1(input: const u8[:]) -> u8[>..] {
             },
         );
     }
+    return ops;
+}
 
+fn press_buttons(results: const i64[>..]&, ops: const u16[:]) -> i64[>..] {
+    var news: i64[>..] = [];
+    for r in results {
+        for op in ops {
+            let opcode = (op >> 8) as u8;
+            let operand = (op & 0xff) as u8;
+            news.push(
+                match opcode {
+                    0 => 10 * r + operand,
+                    1 => r * operand,
+                    2 => r / operand,
+                    3 => {
+                        let op1 = operand >> 4;
+                        let op2 = operand & 0xf;
+                        var s = str(r);
+                        for &c in s {
+                            if c.parse_digit(10) == op1 {
+                                c = op2 + '0';
+                            }
+                        }
+                        s.parse_int()
+                    },
+                    4 => {
+                        var rr = r;
+                        var place = 1;
+                        var o = 0;
+                        loop {
+                            let masked = rr & 7;
+                            o += place * masked;
+                            rr >>= 3;
+                            if rr == 0 {
+                                break;
+                            }
+                            place *= 10;
+                        }
+                        o
+                    },
+                    5 => r / 10,
+                    _ => abort(str("Unexpected opcode: ", opcode)),
+                },
+            );
+        }
+    }
+    return news;
+}
+
+fn part1(input: const u8[:]) -> u8[>..] {
+    let ops = parse_ops(input);
     var results: i64[>..] = [0];
     const reps = 3;
     for x in reps {
-        var results_new: i64[>..] = [];
-        for r in results {
-            for op in ops {
-                let opcode = (op >> 8) as u8;
-                let operand = (op & 0xff) as u8;
-                results_new.push(
-                    match opcode {
-                        0 => 10 * r + operand,
-                        1 => r * operand,
-                        2 => r / operand,
-                        3 => {
-                            let op1 = operand >> 4;
-                            let op2 = operand & 0xf;
-                            var s = str(r);
-                            for &c in s {
-                                if c.parse_digit(10) == op1 {
-                                    c = op2 + '0';
-                                }
-                            }
-                            s.parse_int()
-                        },
-                        4 => {
-                            var rr = r;
-                            var place = 1;
-                            var o = 0;
-                            loop {
-                                let masked = rr & 7;
-                                o += place * masked;
-                                rr >>= 3;
-                                if rr == 0 {
-                                    break;
-                                }
-                                place *= 10;
-                            }
-                            o
-                        },
-                        5 => r / 10,
-                        _ => abort(str("Unexpected opcode: ", opcode)),
-                    },
-                );
-            }
-        }
-        results.append(results_new);
+        let news = results.press_buttons(ops);
+        results.append(news);
         results.sort();
         results.dedup();
     }
@@ -78,7 +87,19 @@ fn part1(input: const u8[:]) -> u8[>..] {
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
-    return aoc::unsolved();
+    let ops = parse_ops(input);
+    var results: i64[>..] = [0];
+    loop {
+        let news = results.press_buttons(ops).filter() { it < 10000 };
+        let results_len = results.len;
+        results.append(news);
+        results.sort();
+        results.dedup();
+        if results.len == results_len {
+            break
+        }
+    }
+    return results.sum().str();
 }
 
 // Checks against the examples in data/examples/05-N.txt.
