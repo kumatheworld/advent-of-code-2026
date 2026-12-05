@@ -86,5 +86,5 @@ fn part2(input: const u8[:]) -> u8[>..] {
 fn tests(t: aoc::Tests&) {
     let example = aoc::read_example(5, 1);
     t.check("part 1, example 1", part1(example), "4268");
-    t.check("part 2, example 1", part2(example), "");
+    t.check("part 2, example 1", part2(example), "35332647");
 }
