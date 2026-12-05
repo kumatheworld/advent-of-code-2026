@@ -91,12 +91,10 @@ fn part1(input: const u8[:]) -> u8[>..] {
 fn part2(input: const u8[:]) -> u8[>..] {
     let ops = parse_ops(input);
     var results: i64[>..] = [0];
-    loop {
-        let results_len = results.len;
+    var rl = 0;
+    while results.len > rl {
+        rl = results.len;
         results.press_buttons(ops) { it < 10000 };
-        if results.len == results_len {
-            break;
-        }
     }
     return results.sum().str();
 }
