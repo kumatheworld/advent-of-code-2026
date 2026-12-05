@@ -73,15 +73,19 @@ fn press_buttons(results: const i64[>..]&, ops: const u16[:]) -> i64[>..] {
     return news;
 }
 
+fn merge(results: i64[>..]&, news: i64[:]) {
+    results.append(news);
+    results.sort();
+    results.dedup();
+}
+
 fn part1(input: const u8[:]) -> u8[>..] {
     let ops = parse_ops(input);
     var results: i64[>..] = [0];
     const reps = 3;
     for x in reps {
         let news = results.press_buttons(ops);
-        results.append(news);
-        results.sort();
-        results.dedup();
+        results.merge(news);
     }
     return results.sum().str();
 }
@@ -90,11 +94,9 @@ fn part2(input: const u8[:]) -> u8[>..] {
     let ops = parse_ops(input);
     var results: i64[>..] = [0];
     loop {
-        let news = results.press_buttons(ops).filter() { it < 10000 };
         let results_len = results.len;
-        results.append(news);
-        results.sort();
-        results.dedup();
+        let news = results.press_buttons(ops).filter() { it < 10000 };
+        results.merge(news);
         if results.len == results_len {
             break
         }
