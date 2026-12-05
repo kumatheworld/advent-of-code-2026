@@ -52,13 +52,10 @@ fn press_buttons<F>(results: i64[>..]&, ops: const u16[:]) {
                     var rr = r;
                     var place = 1;
                     var o = 0;
-                    loop {
+                    while rr > 0 {
                         let masked = rr & 7;
                         o += place * masked;
                         rr >>= 3;
-                        if rr == 0 {
-                            break;
-                        }
                         place *= 10;
                     }
                     o
