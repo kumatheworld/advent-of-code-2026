@@ -27,53 +27,52 @@ fn parse_ops(input: const u8[:]) -> u16[>..] {
     return ops;
 }
 
-fn press_buttons(results: const i64[>..]&, ops: const u16[:]) -> i64[>..] {
+fn press_buttons<F>(results: i64[>..]&, ops: const u16[:]) {
     var news: i64[>..] = [];
     for r in results {
         for op in ops {
             let opcode = (op >> 8) as u8;
             let operand = (op & 0xff) as u8;
-            news.push(
-                match opcode {
-                    0 => 10 * r + operand,
-                    1 => r * operand,
-                    2 => r / operand,
-                    3 => {
-                        let op1 = operand >> 4;
-                        let op2 = operand & 0xf;
-                        var s = str(r);
-                        for &c in s {
-                            if c.parse_digit(10) == op1 {
-                                c = op2 + '0';
-                            }
+            let t = match opcode {
+                0 => 10 * r + operand,
+                1 => r * operand,
+                2 => r / operand,
+                3 => {
+                    let op1 = operand >> 4;
+                    let op2 = operand & 0xf;
+                    var s = str(r);
+                    for &c in s {
+                        if c.parse_digit(10) == op1 {
+                            c = op2 + '0';
                         }
-                        s.parse_int()
-                    },
-                    4 => {
-                        var rr = r;
-                        var place = 1;
-                        var o = 0;
-                        loop {
-                            let masked = rr & 7;
-                            o += place * masked;
-                            rr >>= 3;
-                            if rr == 0 {
-                                break;
-                            }
-                            place *= 10;
-                        }
-                        o
-                    },
-                    5 => r / 10,
-                    _ => abort(str("Unexpected opcode: ", opcode)),
+                    }
+                    s.parse_int()
                 },
-            );
+                4 => {
+                    var rr = r;
+                    var place = 1;
+                    var o = 0;
+                    loop {
+                        let masked = rr & 7;
+                        o += place * masked;
+                        rr >>= 3;
+                        if rr == 0 {
+                            break;
+                        }
+                        place *= 10;
+                    }
+                    o
+                },
+                5 => r / 10,
+                _ => abort(str("Unexpected opcode: ", opcode)),
+            };
+            if F(t) {
+                news.push(t);
+            }
         }
     }
-    return news;
-}
 
-fn merge(results: i64[>..]&, news: i64[:]) {
+    // Merge could be faster by sorting news first and merging the arrays in linear time
     results.append(news);
     results.sort();
     results.dedup();
@@ -84,8 +83,7 @@ fn part1(input: const u8[:]) -> u8[>..] {
     var results: i64[>..] = [0];
     const reps = 3;
     for x in reps {
-        let news = results.press_buttons(ops);
-        results.merge(news);
+        results.press_buttons(ops) { true };
     }
     return results.sum().str();
 }
@@ -95,8 +93,7 @@ fn part2(input: const u8[:]) -> u8[>..] {
     var results: i64[>..] = [0];
     loop {
         let results_len = results.len;
-        let news = results.press_buttons(ops).filter() { it < 10000 };
-        results.merge(news);
+        results.press_buttons(ops) { it < 10000 };
         if results.len == results_len {
             break
         }
