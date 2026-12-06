@@ -10,6 +10,10 @@ enum Operator { // I wish I could use function pointers instead
     Bksp,
 }
 
+fn parse_u8(c: u8) -> u8 {
+    c.parse_digit(10) as u8
+}
+
 fn parse_ops(input: const u8[:]) -> Operator..[>..] {
     var ops: Operator..[>..] = []; // encode each operation in 16 bits
     input.trim().each_split(' ') {
@@ -17,13 +21,13 @@ fn parse_ops(input: const u8[:]) -> Operator..[>..] {
         ops.push(
             // I can't get match to work: integer constant expected in match pattern, found 'string literal'
             if s.len == 1 {
-                Operator.Append { s[0].parse_digit(10) as u8 }
+                Operator.Append { s[0].parse_u8() }
             } else if s[0] == '*' {
-                Operator.Multiply { s[1].parse_digit(10) as u8 }
+                Operator.Multiply { s[1].parse_u8() }
             } else if s[0] == '/' {
-                Operator.Divide { s[1].parse_digit(10) as u8 }
+                Operator.Divide { s[1].parse_u8() }
             } else if s[1..3] == "->" {
-                Operator.Replace { s[0].parse_digit(10) as u8, s[3].parse_digit(10) as u8 }
+                Operator.Replace { s[0].parse_u8(), s[3].parse_u8() }
             } else if s == "oct" {
                 Operator.Oct {}
             } else if s == "bksp" {
