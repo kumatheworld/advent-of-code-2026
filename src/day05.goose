@@ -37,7 +37,7 @@ fn parse_ops(input: const u8[:]) -> Operator..[>..] {
             },
         );
     }
-    return ops;
+    ops
 }
 
 fn press_buttons<F>(results: i64[>..]&, ops: const Operator..[:]) {
@@ -89,7 +89,7 @@ fn part1(input: const u8[:]) -> u8[>..] {
     for x in reps {
         results.press_buttons(ops) { true };
     }
-    return results.sum().str();
+    results.sum().str()
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
@@ -100,7 +100,7 @@ fn part2(input: const u8[:]) -> u8[>..] {
         rl = results.len;
         results.press_buttons(ops) { it < 10000 };
     }
-    return results.sum().str();
+    results.sum().str()
 }
 
 // Checks against the examples in data/examples/05-N.txt.

@@ -13,7 +13,7 @@ fn common<F>(input: const u8[:]) -> u8[>..] {
             F(mat, i, j, &count); // No need to do &mat?
         }
     }
-    return count.str();
+    count.str()
 }
 
 fn part1(input: const u8[:]) -> u8[>..] {

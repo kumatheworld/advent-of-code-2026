@@ -22,15 +22,15 @@ fn common<F>(input: const u8[:]) -> u8[>..] {
     }
     c.sort() { a, b => F(a, b) }
 
-    return str(c[0].id * c[1].id * c[2].id);
+    str(c[0].id * c[1].id * c[2].id)
 }
 
 fn part1(input: const u8[:]) -> u8[>..] {
-    return common(input) { a, b => a.count > b.count }
+    common(input) { a, b => a.count > b.count }
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
-    return common(input) { a, b => a.count < b.count }
+    common(input) { a, b => a.count < b.count }
 }
 
 // Checks against the examples in data/examples/01-N.txt.

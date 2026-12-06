@@ -10,7 +10,7 @@ fn create_color2position() -> dictionary<u8, u8> {
     for c, i in colors {
         d.insert(c, i as u8);
     }
-    return d;
+    d
 }
 
 fn part1(input: const u8[:]) -> u8[>..] {
@@ -25,7 +25,7 @@ fn part1(input: const u8[:]) -> u8[>..] {
         dist += (next - pos - 1) % d.count + 1;
         pos = next;
     }
-    return dist.str();
+    dist.str()
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
@@ -37,7 +37,7 @@ fn part2(input: const u8[:]) -> u8[>..] {
             break;
         }
     }
-    return str(colors.len * s.len - stride);
+    str(colors.len * s.len - stride)
 }
 
 // Checks against the examples in data/examples/02-N.txt.

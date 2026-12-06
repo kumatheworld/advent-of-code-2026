@@ -15,7 +15,7 @@ fn is_feasible(stride: i64, line: u8[:]) -> bool {
             }
         }
     }
-    return true;
+    true
 }
 
 fn min_instructions(line: u8[:]) -> i64 {
@@ -24,7 +24,7 @@ fn min_instructions(line: u8[:]) -> i64 {
             return stride;
         }
     }
-    return line.len;
+    line.len
 }
 
 fn part1(input: const u8[:]) -> u8[>..] {
@@ -32,7 +32,7 @@ fn part1(input: const u8[:]) -> u8[>..] {
     input.trim().each_split('\n') {
         count += min_instructions(it.trim());
     }
-    return count.str();
+    count.str()
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
@@ -40,7 +40,7 @@ fn part2(input: const u8[:]) -> u8[>..] {
     input.trim().each_split('\n') {
         line.append(it.trim());
     }
-    return min_instructions(line).str();
+    min_instructions(line).str()
 }
 
 // Checks against the examples in data/examples/04-N.txt.

@@ -13,11 +13,11 @@ fn read_matrix<T, F>(input: const u8[:]) -> Matrix<T> {
         m += 1;
         n = it.len as matsize;
     }
-    return Matrix<T> { a, m, n }
+    Matrix<T> { a, m, n }
 }
 
 fn get(mat: const Matrix<T>&, i: const matsize, j: const matsize) -> T {
-    return mat.a[mat.m * i + j];
+    mat.a[mat.m * i + j]
 }
 
 // https://aardappel.github.io/goose/docs/reference.html#function-values
