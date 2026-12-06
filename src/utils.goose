@@ -16,7 +16,7 @@ fn read_matrix<T, F>(input: const u8[:]) -> Matrix<T> {
     Matrix<T> { a, m, n }
 }
 
-fn get(mat: const Matrix<T>&, i: const matsize, j: const matsize) -> T {
+fn at(mat: const Matrix<T>&, i: const matsize, j: const matsize) -> T {
     mat.a[mat.m * i + j]
 }
 
