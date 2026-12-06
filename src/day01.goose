@@ -14,7 +14,7 @@ fn common<F>(input: const u8[:]) -> u8[>..] {
         } else {
             d.insert(n, u + 1);
         }
-    };
+    }
 
     var c: Counter[>..] = [];
     d.each() { k, v =>

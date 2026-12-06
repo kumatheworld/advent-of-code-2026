@@ -20,7 +20,7 @@ fn part1(input: const u8[:]) -> u8[>..] {
     for c in input.trim() {
         let next = d.get(c);
         if next == null {
-            abort(str("Unexpected character: ", [c]))
+            abort(str("Unexpected character: ", [c]));
         }
         dist += (next - pos - 1) % d.count + 1;
         pos = next;

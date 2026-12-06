@@ -33,7 +33,7 @@ fn parse_ops(input: const u8[:]) -> Operator..[>..] {
             } else if s == "bksp" {
                 Operator.Bksp {}
             } else {
-                abort(str("Unexpected input: ", s));
+                abort(str("Unexpected input: ", s))
             },
         );
     }
