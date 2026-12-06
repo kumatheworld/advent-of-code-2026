@@ -8,12 +8,7 @@ fn common<F>(input: const u8[:]) -> u8[>..] {
     var d = dictionary<i64, u64> {};
     input.trim().each_split('\n') {
         let n, ok = it.trim().parse_int();
-        let u = d.get(n);
-        if u == null {
-            d.insert(n, 1);
-        } else {
-            d.insert(n, u + 1);
-        }
+        d.update(n, 0) { it++; };
     }
 
     var c: Counter[>..] = [];
