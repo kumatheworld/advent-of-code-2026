@@ -1,24 +1,33 @@
 import .aoc.template;
 namespace day05;
 
-fn parse_ops(input: const u8[:]) -> u16[>..] {
-    var ops: u16[>..] = []; // encode each operation in 16 bits
+enum Operator { // I wish I could use function pointers instead
+    Append { d: u8 },
+    Multiply { d: u8 },
+    Divide { d: u8 },
+    Replace { d0: u8, d1: u8 },
+    Oct,
+    Bksp,
+}
+
+fn parse_ops(input: const u8[:]) -> Operator..[>..] {
+    var ops: Operator..[>..] = []; // encode each operation in 16 bits
     input.trim().each_split(' ') {
         let s = it[1..it.len - 1];
         ops.push(
             // I can't get match to work: integer constant expected in match pattern, found 'string literal'
             if s.len == 1 {
-                (0 << 8) + s[0].parse_digit(10) as u16
+                Operator.Append { s[0].parse_digit(10) as u8 }
             } else if s[0] == '*' {
-                (1 << 8) + s[1].parse_digit(10) as u16
+                Operator.Multiply { s[1].parse_digit(10) as u8 }
             } else if s[0] == '/' {
-                (2 << 8) + s[1].parse_digit(10) as u16
+                Operator.Divide { s[1].parse_digit(10) as u8 }
             } else if s[1..3] == "->" {
-                (3 << 8) + (s[0].parse_digit(10) as u16 << 4) + s[3].parse_digit(10) as u16
+                Operator.Replace { s[0].parse_digit(10) as u8, s[3].parse_digit(10) as u8 }
             } else if s == "oct" {
-                4 << 8
+                Operator.Oct {}
             } else if s == "bksp" {
-                5 << 8
+                Operator.Bksp {}
             } else {
                 abort(str("Unexpected input: ", s));
             },
@@ -27,28 +36,24 @@ fn parse_ops(input: const u8[:]) -> u16[>..] {
     return ops;
 }
 
-fn press_buttons<F>(results: i64[>..]&, ops: const u16[:]) {
+fn press_buttons<F>(results: i64[>..]&, ops: const Operator..[:]) {
     var news: i64[>..] = [];
     for r in results {
         for op in ops {
-            let opcode = (op >> 8) as u8;
-            let operand = (op & 0xff) as u8;
-            let t = match opcode {
-                0 => 10 * r + operand,
-                1 => r * operand,
-                2 => r / operand,
-                3 => {
-                    let op1 = operand >> 4;
-                    let op2 = operand & 0xf;
+            let t = match op {
+                Append x => 10 * r + x.d,
+                Multiply x => r * x.d,
+                Divide x => r / x.d,
+                Replace x => {
                     var s = str(r);
                     for &c in s {
-                        if c.parse_digit(10) == op1 {
-                            c = op2 + '0';
+                        if c.parse_digit(10) == x.d0 {
+                            c = x.d1 + '0';
                         }
                     }
                     s.parse_int()
                 },
-                4 => {
+                Oct => {
                     var rr = r;
                     var place = 1;
                     var o = 0;
@@ -59,8 +64,7 @@ fn press_buttons<F>(results: i64[>..]&, ops: const u16[:]) {
                     }
                     o
                 },
-                5 => r / 10,
-                _ => abort(str("Unexpected opcode: ", opcode)),
+                Bksp => r / 10,
             };
             if F(t) {
                 news.push(t);
