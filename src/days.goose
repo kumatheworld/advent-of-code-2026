@@ -8,11 +8,12 @@ import .day03;
 import .day04;
 import .day05;
 import .day06;
+import .day07;
 
 namespace days;
 
 // The days with a solution, in order.
-let ALL: i64[] = [1, 2, 3, 4, 5, 6];
+let ALL: i64[] = [1, 2, 3, 4, 5, 6, 7];
 
 // Runs `part` of `day` on `input`. False if there is no such day.
 fn solve(day: i64, part: i64, input: const u8[:], out: u8[>..]&) -> bool {
@@ -35,6 +36,9 @@ fn solve(day: i64, part: i64, input: const u8[:], out: u8[>..]&) -> bool {
         6 => {
             if part == 1 { out.append(day06::part1(input)); } else { out.append(day06::part2(input)); }
         },
+        7 => {
+            if part == 1 { out.append(day07::part1(input)); } else { out.append(day07::part2(input)); }
+        },
         _ => { return false; },
     }
     return true;
@@ -49,6 +53,7 @@ fn test(day: i64, t: aoc::Tests&) -> bool {
         4 => { day04::tests(t); },
         5 => { day05::tests(t); },
         6 => { day06::tests(t); },
+        7 => { day07::tests(t); },
         _ => { return false; },
     }
     return true;
