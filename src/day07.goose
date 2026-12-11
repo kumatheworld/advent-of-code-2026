@@ -186,6 +186,8 @@ fn common(input: const u8[:], target: const u8[:]) -> u8[>..] {
 
         // Identify essentially same vertices
         insts.clear();
+        // Chained relations should also be considered, for instance:
+        // u=v+b1, v=w+b2, t=w+(b1+b2) should conclude u=t
         insts.process_duplicates(linear_neg1s, vs);
         insts.process_duplicates(linear_1s, vs);
         insts.process_duplicates(linear_2s, vs);
