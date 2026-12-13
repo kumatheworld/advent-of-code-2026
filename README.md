@@ -47,11 +47,9 @@ on a command line or in another file.
 
 ## Usage
 
-All commands go through `aoc.goose`, which runs one of the two programs
-`scaffold.goose` or `solve.goose` from the repository's directory. It works
-from any directory (`goose path/to/aoc.goose -- day 1`). Run it with no
-command for a summary. You can also run the two programs directly from the
-repository root, for example `goose solve.goose -- day 1`.
+All commands go through `aoc.goose`. It works from any directory
+(`goose path/to/aoc.goose -- day 1`), and running it with no command prints a
+summary.
 
 Goose has no `#!` line support, so the command is always
 `goose aoc.goose -- <command>`. A shell alias shortens it:
@@ -207,23 +205,22 @@ goose aoc.goose -- day 1 --release
 ### ➡️ Format code
 
 ```sh
-goose format src aoc.goose scaffold.goose solve.goose
+goose format src aoc.goose
 ```
 
 ## Project structure
 
 ```
 advent-of-code-goose/
-├── aoc.goose            # Command shortcuts (goose aoc.goose -- <command>)
-├── scaffold.goose       # scaffold and download; does not import the solutions
-├── solve.goose          # day, all, test and submit
-├── aoc.build            # Sidecars: which C library to open on Linux
-├── scaffold.build
-├── solve.build
+├── aoc.goose            # The command line (goose aoc.goose -- <command>)
+├── aoc.build            # Sidecar: which C library to open on Linux
 ├── src/
 │   ├── aoc/
 │   │   ├── template.goose  # Shared helpers: inputs, answers, tests, the website
+│   │   ├── scaffold.goose  # Creates a new day
 │   │   └── registry.goose  # Generates days.goose from the day modules
+│   ├── solve.goose      # day, all, test and submit: imports every day
+│   ├── solve.build      # Sidecar, as aoc.build
 │   ├── days.goose       # Generated day registry
 │   ├── day01.goose      # Day 1 solution
 │   └── ...
@@ -238,21 +235,27 @@ advent-of-code-goose/
 └── .aoc-year            # The puzzle year
 ```
 
-`scaffold.goose` does not import the solutions, so you can scaffold and
-download a new day even while another day's code doesn't compile.
+`aoc.goose` does not import the solutions, so you can scaffold and download
+a new day even while another day's code doesn't compile. The commands that
+run solutions (`day`, `all`, `test`, `submit`) are `src/solve.goose`, which
+`aoc.goose` starts as a separate program after bringing `src/days.goose` up
+to date.
 
 Files under `src/` import each other with relative imports
 (`import .aoc.template;`), so each of them also checks on its own. Your
 editor's Goose language server needs no project configuration: open any
 file and its errors are right.
 
-The three programs stay at the root because Goose resolves `import src.x;`
-from the program's own folder and cannot import from a parent folder.
+`aoc.goose` stays at the root and `solve.goose` sits in `src/`, because
+Goose resolves imports from the program's own folder and cannot import from
+a parent folder: `src/solve.goose` reaches the days and the shared modules
+with plain `import days;` and `import aoc.template;`.
 
 Goose has no HTTP client, so `src/aoc/template.goose` runs `curl` through
 the C library's `popen`, bound with an `extern "c"` block. `aoc.goose`
-starts the other programs with `system`, quoting every argument for the
-shell. No C code needs to be compiled for that.
+starts `solve.goose` with `system`, quoting every argument for the shell,
+and uses `chdir` to run from the repository root. No C code needs to be
+compiled for that.
 
 ## Useful parts of the standard library
 

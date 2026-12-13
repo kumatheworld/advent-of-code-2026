@@ -1,13 +1,12 @@
-// Creates a new day and downloads puzzle inputs. This program does not
-// import the solutions, so it works even while one of them does not compile.
-//
-//   goose scaffold.goose -- scaffold <day> [--no-download]
-//   goose scaffold.goose -- download <day>
+// Creates a new day: its module, an example file and the registry entry. It
+// does not import the solutions, so it works even while one of them does not
+// compile.
 
 import std;
 import os;
-import src.aoc.template;
-import src.aoc.registry;
+import .template;
+import .registry;
+namespace scaffold;
 
 // A new day's module. {day} stands for the day's number, {dd} for its two
 // digits.
@@ -42,7 +41,9 @@ fn day_source(day: i64) -> u8[>..] {
     return s;
 }
 
-fn scaffold(day: i64, download: bool) {
+// Creates the module and example file for `day`, updates the registry and,
+// unless `download` is false, downloads the input.
+fn new_day(day: i64, download: bool) {
     let dd = aoc::pad2(day);
     aoc::make_dirs("src");
     aoc::make_dirs("data/examples");
@@ -73,22 +74,4 @@ fn scaffold(day: i64, download: bool) {
     print("---");
     print("Type `goose aoc.goose -- day ", day, "` to run your solution, `goose aoc.goose -- test ", day, "` to test it.");
     print("Put the puzzle's examples in data/examples/", dd, "-1.txt, ", dd, "-2.txt, ...");
-}
-
-fn main() {
-    let a = args();
-    guard a.len >= 3 else { aoc::usage(); }
-    let command = a[1];
-    let day = aoc::parse_day(a[2]);
-    if command == "scaffold" {
-        var download = true;
-        for x in a[3..] {
-            if x == "--no-download" { download = false; } else { aoc::fail(str("unknown option ", x)); }
-        }
-        scaffold(day, download);
-    } else if command == "download" {
-        if !aoc::download_input(day) { exit(1); }
-    } else {
-        aoc::usage();
-    }
 }

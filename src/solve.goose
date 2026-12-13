@@ -1,16 +1,18 @@
-// Runs, tests and submits solutions.
+// Runs, tests and submits solutions. aoc.goose starts it from the repository
+// root (`goose aoc.goose -- day 1`); it is a program of its own because it
+// imports every day, so a day that does not compile stops only this program.
 //
-//   goose solve.goose -- day <day>                  run one day
-//   goose solve.goose -- all                        run every day
-//   goose solve.goose -- test [<day>]               test one day, or every day
-//   goose solve.goose -- submit <day> <part> [answer]
+//   goose src/solve.goose -- day <day>                  run one day
+//   goose src/solve.goose -- all                        run every day
+//   goose src/solve.goose -- test [<day>]               test one day, or every day
+//   goose src/solve.goose -- submit <day> <part> [answer]
 //
 // Without an answer, `submit` computes it with the solution.
 
 import std;
 import os;
-import src.aoc.template;
-import src.days;
+import aoc.template;
+import days;
 
 fn require_day(day: i64) {
     guard contains(days::ALL, day) else {

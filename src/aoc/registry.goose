@@ -9,11 +9,11 @@ namespace registry;
 
 let DAYS_FILE = "src/days.goose";
 
-// The days that have a module in `root`/src/, in order.
-fn existing_days(root: const u8[:]) -> i64[>..] {
+// The days that have a module in src/, in order.
+fn existing_days() -> i64[>..] {
     var days:    i64[>..] = [];
     var listing: u8[>..]  = [];
-    if !list_dir(str(root, "src"), listing) { return days; }
+    if !list_dir("src", listing) { return days; }
     each_split(listing, '\n') {
         if starts_with(it, "day") && ends_with(it, ".goose") && it.len == 11 {
             let d, ok = parse_int(it[3..5]);
@@ -83,18 +83,16 @@ fn registry_source(days: i64[:]) -> u8[>..] {
 }
 
 // Rewrites src/days.goose from the modules in src/ if it is out of date.
-// `root` is the repository directory, with a trailing separator, or "" for
-// the current directory. Prints what it did; with `verbose` false, only when
-// it changed the file.
-fn sync(verbose: bool, root: const u8[:] = "") {
-    let source = registry_source(existing_days(root));
-    let path = str(root, DAYS_FILE);
+// Run from the repository root. Prints what it did; with `verbose` false,
+// only when it changed the file.
+fn sync(verbose: bool) {
+    let source = registry_source(existing_days());
     var old: u8[>..] = [];
-    read_file(path, old);
+    read_file(DAYS_FILE, old);
     if old == source {
         if verbose { print("Day registry already up to date"); }
         return;
     }
-    guard write_file(path, source) else { aoc::fail(str("cannot write ", path)); }
+    guard write_file(DAYS_FILE, source) else { aoc::fail(str("cannot write ", DAYS_FILE)); }
     print("Updated day registry ", DAYS_FILE);
 }
