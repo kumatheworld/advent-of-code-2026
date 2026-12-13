@@ -26,9 +26,9 @@ let DAY_TEMPLATE = """
     // Checks against the examples in data/examples/{dd}-N.txt.
     // Fill in the expected answers as you read the puzzle.
     fn tests(t: aoc::Tests&) {
-        let example = aoc::read_example({day}, 1);
-        t.check("part 1, example 1", part1(example), "");
-        t.check("part 2, example 1", part2(example), "");
+        let example1 = aoc::read_example({day}, 1);
+        t.check("part 1, example 1", part1(example1), "");
+        t.check("part 2, example 1", part2(example1), "");
     }
     """;
 
