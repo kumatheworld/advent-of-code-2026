@@ -7,11 +7,15 @@
 //   goose aoc.goose -- test [<day>]
 //   goose aoc.goose -- submit <day> <part> [<answer>]
 //
-// `scaffold` and `download` run here. This program does not import the
-// solutions, so they work even while one of them does not compile. The other
-// commands run src/solve.goose, which does import them, as a child process.
-// Before that, the day registry is brought up to date with src/, so adding,
-// renaming or deleting a day module by hand needs no extra step.
+// `scaffold`, `download` and `submit` run here. This program does not import
+// the solutions, so they work even while one of them does not compile. The
+// other commands run src/solve.goose, which does import them, as a child
+// process, and so does `submit` when it has to compute the answer. Before
+// that, the day registry is brought up to date with src/, so adding, renaming
+// or deleting a day module by hand needs no extra step.
+//
+// This is the only program that uses the C library (to start curl and
+// src/solve.goose), which is why only aoc.build names it.
 //
 // Add --release to day, all, test or submit to build src/solve.goose natively
 // with optimizations (goose build) instead of running it in-process; it is
@@ -34,6 +38,50 @@ let RELEASE_BUILD = """
     fi
     """;
 
+// The shell command that runs src/solve.goose, in-process or, with `release`,
+// natively, with `solve_args`.
+fn solve_command(release: bool, solve_args: const u8[:][:]) -> u8[>..] {
+    var command: u8[>..] = [];
+    if release {
+        command.append(RELEASE_BUILD);
+        command.append("\nbuild/solve");
+    } else {
+        command.append("goose src/solve.goose --");
+    }
+    for a in solve_args {
+        command.push(' ');
+        aoc::shell_quote(command, a);
+    }
+    return command;
+}
+
+// Submits an answer for a part, which is the one given or, without one, what
+// src/solve.goose computes. Exits with status 1 unless it was accepted.
+fn submit(day: i64, part: i64, given: const u8[:], release: bool) {
+    var answer: u8[>..] = [];
+    if given.len > 0 {
+        answer.append(given);
+    } else {
+        registry::sync(false);
+        let path = "data/.submit-answer.txt";
+        aoc::make_dirs("data");
+        let day_text = str(day);
+        let part_text = str(part);
+        var solve_args: const u8[:][>..] = [];
+        solve_args.push("answer");
+        solve_args.push(day_text);
+        solve_args.push(part_text);
+        var command = solve_command(release, solve_args);
+        command.append(" > ");
+        aoc::shell_quote(command, path);
+        let status = aoc::run(command);
+        read_file(path, answer);
+        delete_file(path);
+        if status != 0 { exit(status); }
+    }
+    if !aoc::submit(day, part, trim(answer)) { exit(1); }
+}
+
 // Everything in the repository is found relative to its root, wherever this
 // is run from.
 fn enter_repository() {
@@ -51,6 +99,11 @@ fn main() {
     guard rest.len > 0 else { aoc::usage(); }
     enter_repository();
 
+    if rest[0] == "submit" {
+        guard rest.len == 3 || rest.len == 4 else { aoc::usage(); }
+        submit(aoc::parse_day(rest[1]), aoc::parse_part(rest[2]), if rest.len == 4 { rest[3] } else { "" }, release);
+        return;
+    }
     if rest[0] == "scaffold" || rest[0] == "download" {
         guard rest.len >= 2 else { aoc::usage(); }
         let day = aoc::parse_day(rest[1]);
@@ -70,16 +123,5 @@ fn main() {
     // Anything else is for solve.goose, which prints the usage for a command
     // it does not know.
     registry::sync(false);
-    var command: u8[>..] = [];
-    if release {
-        command.append(RELEASE_BUILD);
-        command.append("\nbuild/solve");
-    } else {
-        command.append("goose src/solve.goose --");
-    }
-    for a in rest {
-        command.push(' ');
-        aoc::shell_quote(command, a);
-    }
-    exit(aoc::run(command));
+    exit(aoc::run(solve_command(release, rest)));
 }
