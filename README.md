@@ -178,9 +178,9 @@ Tests live in each day's module, in its `tests` function:
 
 ```goose
 fn tests(t: aoc::Tests&) {
-    let example = aoc::read_example(1, 1);   // data/examples/01-1.txt
-    t.check("part 1, example 1", part1(example), "42");
-    t.check("part 2, example 1", part2(example), "");
+    let example1 = aoc::read_example(1, 1);  // data/examples/01-1.txt
+    t.check("part 1, example 1", part1(example1), "42");
+    t.check("part 2, example 1", part2(example1), "");
     let example2 = aoc::read_example(1, 2);  // data/examples/01-2.txt
     t.check("part 2, example 2", part2(example2), "7");
 }
