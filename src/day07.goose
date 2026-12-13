@@ -277,6 +277,6 @@ fn part2(input: const u8[:]) -> u8[>..] {
 // Checks against the examples in data/examples/07-N.txt.
 // Fill in the expected answers as you read the puzzle.
 fn tests(t: aoc::Tests&) {
-    let example = aoc::read_example(7, 1);
-    t.check("part 1, example 1", part1(example), "10185,13797");
+    let example1 = aoc::read_example(7, 1);
+    t.check("part 1, example 1", part1(example1), "10185,13797");
 }
