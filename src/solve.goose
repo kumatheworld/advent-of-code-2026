@@ -1,16 +1,20 @@
-// Runs, tests and submits solutions.
+// Runs and tests solutions. aoc.goose starts it from the repository root
+// (`goose aoc.goose -- day 1`); it is a program of its own because it imports
+// every day, so a day that does not compile stops only this program.
 //
-//   goose solve.goose -- day <day>                  run one day
-//   goose solve.goose -- all                        run every day
-//   goose solve.goose -- test [<day>]               test one day, or every day
-//   goose solve.goose -- submit <day> <part> [answer]
+//   goose src/solve.goose -- day <day>               run one day
+//   goose src/solve.goose -- all                     run every day
+//   goose src/solve.goose -- test [<day>]            test one day, or every day
+//   goose src/solve.goose -- answer <day> <part>     print just one answer
 //
-// Without an answer, `submit` computes it with the solution.
+// `answer` is what `submit` uses to get an answer to send. This program never
+// talks to the website or starts another program, so it calls nothing from the
+// C library and needs no sidecar to name it (see aoc.build).
 
 import std;
 import os;
-import src.aoc.template;
-import src.days;
+import aoc.template;
+import days;
 
 fn require_day(day: i64) {
     guard contains(days::ALL, day) else {
@@ -72,19 +76,17 @@ fn run_tests(day: i64) {
     if t.failed > 0 { exit(1); }
 }
 
-fn submit(day: i64, part: i64, given: const u8[:]) {
-    var answer: u8[>..] = [];
-    if given.len > 0 {
-        answer.append(given);
-    } else {
-        require_day(day);
-        var input: u8[>..] = [];
-        require_input(day, input);
-        let ns = solve_timed(day, part, input, answer);
-        aoc::print_part(part, answer, ns);
-        guard answer.len > 0 else { aoc::fail(str("day ", day, " part ", part, " is unsolved: nothing to submit")); }
-    }
-    if !aoc::submit(day, part, trim(answer)) { exit(1); }
+// Prints the answer to `part` of `day` and nothing else on stdout. The
+// timing goes to stderr, so it still shows when stdout is captured.
+fn run_answer(day: i64, part: i64) {
+    require_day(day);
+    var input: u8[>..] = [];
+    require_input(day, input);
+    var result: u8[>..] = [];
+    let ns = solve_timed(day, part, input, result);
+    write_stderr(str(aoc::part_line(part, result, ns), "\n"));
+    guard result.len > 0 else { aoc::fail(str("day ", day, " part ", part, " is unsolved: nothing to submit")); }
+    print(result);
 }
 
 fn main() {
@@ -104,10 +106,8 @@ fn main() {
             require_day(day);
         }
         run_tests(day);
-    } else if command == "submit" && (a.len == 4 || a.len == 5) {
-        let day = aoc::parse_day(a[2]);
-        let part = aoc::parse_part(a[3]);
-        submit(day, part, if a.len == 5 { a[4] } else { "" });
+    } else if command == "answer" && a.len == 4 {
+        run_answer(aoc::parse_day(a[2]), aoc::parse_part(a[3]));
     } else {
         aoc::usage();
     }

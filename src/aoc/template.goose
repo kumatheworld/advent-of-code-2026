@@ -177,8 +177,8 @@ fn format_duration(out: u8[>..]&, ns: i64) {
     }
 }
 
-// Prints one part's result, e.g. "Part 1: 42 (1.3ms)".
-fn print_part(part: i64, result: const u8[:], ns: i64) {
+// One part's result as a line, e.g. "Part 1: 42 (1.3ms)".
+fn part_line(part: i64, result: const u8[:], ns: i64) -> u8[>..] {
     var line: u8[>..] = [];
     format(line, "Part ", part, ": ");
     if result.len == 0 {
@@ -188,8 +188,10 @@ fn print_part(part: i64, result: const u8[:], ns: i64) {
         format_duration(line, ns);
         line.append(")");
     }
-    print(line);
+    return line;
 }
+
+fn print_part(part: i64, result: const u8[:], ns: i64) { print(part_line(part, result, ns)); }
 
 // ---------------------------------------------------------------- tests
 
