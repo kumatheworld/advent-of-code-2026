@@ -1,4 +1,4 @@
-type matsize = i16;
+type matsize = i32;
 struct Matrix<T> { a: T[], m: matsize, n: matsize }
 
 fn read_matrix<T, F>(input: const u8[:]) -> Matrix<T> {
