@@ -29,15 +29,12 @@ fn min_instructions(line: u8[:]) -> i64 {
 
 fn part1(input: const u8[:]) -> u8[>..] {
     var count = 0;
-    input.trim().each_split('\n') {
-        count += min_instructions(it.trim());
-    }
-    count.str()
+    str(input.trim().split('\n').fold(0) { acc, line => acc + min_instructions(line.trim()) })
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
     var line: u8[>..] = "";
-    input.trim().each_split('\n') {
+    input.trim().each_split('\n') { // Can we use fold()?
         line.append(it.trim());
     }
     min_instructions(line).str()
