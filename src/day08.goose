@@ -2,7 +2,21 @@ import .aoc.template;
 namespace day08;
 
 fn part1(input: const u8[:]) -> u8[>..] {
-    return aoc::unsolved();
+    let lines = input.split('\n');
+    var _, seed, _ = lines[0].split_once(": ");
+    let _, ss, _ = lines[1].split_once(": ");
+    let _, ls, _ = lines[2].split_once(": ");
+    var s: u8[>..] = seed;
+    let start = ss.parse_int() - 1;
+    let end = start + ls.parse_int();
+
+    var i = 0;
+    while s.len < end {
+        s[i..2 * i + 1].each_rev() { s.push(it); };
+        i++;
+    }
+
+    s[start..end]
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
