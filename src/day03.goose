@@ -7,9 +7,7 @@ fn common<F>(input: const u8[:]) -> u8[>..] {
     var count = 0;
     for i in mat.m - 1 {
         for j in mat.n - 1 {
-            if !mat.at(i, j) {
-                continue;
-            }
+            guard mat.at(i, j);
             F(mat, i, j, &count); // No need to do &mat?
         }
     }
