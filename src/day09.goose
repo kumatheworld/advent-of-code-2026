@@ -103,5 +103,7 @@ fn tests(t: aoc::Tests&) {
     t.check("part 1, example 1", part1(example1), "290521");
     t.check("part 1, example 2", part1(example2), "50104");
     t.check("part 1, example 3", part1(example3), "1853455");
-    t.check("part 2, example 1", part2(example1), "");
+    t.check("part 2, example 1", part2(example1), "662985");
+    t.check("part 2, example 2", part2(example2), "50104");
+    t.check("part 2, example 3", part2(example3), "2663193");
 }
