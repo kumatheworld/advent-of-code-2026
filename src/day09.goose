@@ -2,24 +2,38 @@ import .aoc.template;
 import .utils;
 namespace day09;
 
-fn get_c2i() -> i64[256] {
-    var c2i = [0; 256];
-    c2i['|'] = 2;
-    c2i['-'] = 3;
-    c2i['F'] = 5;
-    c2i['7'] = 7;
-    c2i['L'] = 11;
-    c2i['J'] = 13;
+fn get_c2i() -> u8[256] {
+    var c2i: u8[256] = [0; 256];
+    for c, i in "#.|-F7LJ" {
+        c2i[c] = i as u8;
+    }
     c2i
 }
 const c2i = get_c2i();
+const left = "|.|--|-|".map() { c2i[it] };
+const up = "-.|-||--".map() { c2i[it] };
+const right = "|.|-|-|-".map() { c2i[it] };
+const down = "-.|---||".map() { c2i[it] };
+const J7FL = "J7FL".map() { c2i[it] };
+
+fn get_i2ms() -> i64[8] {
+    var i2ms = [0; 8];
+    i2ms[c2i['|']] = 2;
+    i2ms[c2i['-']] = 3;
+    i2ms[c2i['F']] = 5;
+    i2ms[c2i['7']] = 7;
+    i2ms[c2i['L']] = 11;
+    i2ms[c2i['J']] = 13;
+    i2ms
+}
+const i2ms = get_i2ms();
 
 fn part1(input: const u8[:]) -> u8[>..] {
-    var mat = input.read_matrix<u8>() { it };
+    var mat = input.read_matrix<u8>() { c2i[it] };
 
     fn tile(i: matsize, j: matsize) { // Maybe it's better if we build an extended matrix
         if i < 0 || mat.m <= i || j < 0 || mat.n <= j {
-            '#'
+            c2i['#']
         } else {
             mat.at(i, j)
         }
@@ -30,36 +44,21 @@ fn part1(input: const u8[:]) -> u8[>..] {
         mat.a[mat.m * i + j] = c;
         updated = true;
     }
-    const corners = "J7FL";
 
     while updated {
         updated = false;
         for i in mat.m {
             for j in mat.n {
-                guard mat.at(i, j) == '.'; // Maybe it's faster to keep the list of indices of '.'s
-                let lurd: u8[4] = [ // left, up, right, down
-                    // Maybe the matches should be replaced by dictionary lookups or array accesses
-                    match tile(i, j - 1) {
-                        '-', 'F', 'L' => '-',
-                        '.' => '.',
-                        _ => '|',
-                    }, match tile(i - 1, j) {
-                        '|', 'F', '7' => '|',
-                        '.' => '.',
-                        _ => '-',
-                    }, match tile(i, j + 1) {
-                        '-', '7', 'J' => '-',
-                        '.' => '.',
-                        _ => '|',
-                    }, match tile(i + 1, j) {
-                        '|', 'L', 'J' => '|',
-                        '.' => '.',
-                        _ => '-',
-                    },
+                guard mat.at(i, j) == c2i['.']; // Maybe it's faster to keep the list of indices of '.'s
+                let lurd: u8[4] = [
+                    left[tile(i, j - 1)],
+                    up[tile(i - 1, j)],
+                    right[tile(i, j + 1)],
+                    down[tile(i + 1, j)],
                 ];
                 // The following could be more elegant
                 for d0, k in lurd[..2] {
-                    guard d0 != '.';
+                    guard d0 != c2i['.'];
                     let d2 = lurd[k + 2];
                     if d0 == d2 {
                         update(i, j, d0);
@@ -67,11 +66,11 @@ fn part1(input: const u8[:]) -> u8[>..] {
                     }
                 }
                 for d0, k in lurd {
-                    guard d0 != '.';
+                    guard d0 != c2i['.'];
                     let d1 = lurd[(k + 1) % lurd.len];
-                    guard d1 != '.';
+                    guard d1 != c2i['.'];
                     if d0 != d1 {
-                        update(i, j, corners[if d0 == '-' { k } else { (k + 2) % lurd.len }]);
+                        update(i, j, J7FL[if d0 == c2i['-'] { k } else { (k + 2) % lurd.len }]);
                         break;
                     }
                 }
@@ -83,7 +82,7 @@ fn part1(input: const u8[:]) -> u8[>..] {
     var idx = 0;
     for i in mat.m {
         for j in mat.n {
-            ms += c2i[mat.a[idx]] * (1 + i + 1000 * j);
+            ms += i2ms[mat.a[idx]] * (1 + i + 1000 * j);
             idx++;
         }
     }
