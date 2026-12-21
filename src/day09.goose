@@ -73,7 +73,7 @@ fn getx(mat: const Matrix<cid>&, ij: IJ) -> cid { // An extended matrix can avoi
     }
 }
 
-fn undamage(mat: Matrix<cid>&, i: matsize, j: matsize, lurd: cid[4]) { // Could the following 2 pattens be unified?
+fn undamage_ij(mat: Matrix<cid>&, i: matsize, j: matsize, lurd: cid[4]) { // Could the following 2 patterns be unified?
     // |-
     for d0, k in lurd[..2] {
         guard d0 != c2i['.'];
@@ -97,9 +97,7 @@ fn undamage(mat: Matrix<cid>&, i: matsize, j: matsize, lurd: cid[4]) { // Could 
     false
 }
 
-fn common(input: const u8[:], circuit: bool) -> u8[>..] {
-    var mat = input.read_matrix<cid>() { c2i[it] };
-
+fn undamage(mat: Matrix<cid>&) {
     var ijs: IJ[>..] = [];
     for i in mat.m {
         for j in mat.n {
@@ -119,13 +117,18 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
                 lurds[2][mat.getx(ij + d4[2])],
                 lurds[3][mat.getx(ij + d4[3])],
             ];
-            guard mat.undamage(ij.i, ij.j, lurd);
+            guard mat.undamage_ij(ij.i, ij.j, lurd);
             for d in d4 {
                 ijs_new.push(ij + d);
             }
         }
         ijs = ijs_new.copy(); // Can we avoid copy()?
     }
+}
+
+fn common(input: const u8[:], circuit: bool) -> u8[>..] {
+    var mat = input.read_matrix<cid>() { c2i[it] }; // Actually let works?
+    mat.undamage();
 
     if circuit {
         // Assume the top-left is 'F'. Start there and go to the right
