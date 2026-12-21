@@ -108,21 +108,21 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
             }
         }
     }
-    loop {
+    while ijs.len > 0 {
         var ijs_new: IJ[>..] = [];
         for ij in ijs {
             // Want to declare lurd as cid[4] with map() but couldn't
+            guard getx(ij) == c2i['.'];
             let lurd: cid[4] = [
                 lurds[0][getx(ij + d4[0])],
                 lurds[1][getx(ij + d4[1])],
                 lurds[2][getx(ij + d4[2])],
                 lurds[3][getx(ij + d4[3])],
             ];
-            guard !undamage(ij.i, ij.j, lurd);
-            ijs_new.push(ij);
-        }
-        if ijs_new.len == ijs.len {
-            break;
+            guard undamage(ij.i, ij.j, lurd);
+            for d in d4 {
+                ijs_new.push(ij + d);
+            }
         }
         ijs = ijs_new.copy(); // Can we avoid copy()?
     }
