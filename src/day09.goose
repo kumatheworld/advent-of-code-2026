@@ -88,7 +88,7 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
         var ijs_new: IJ[>..] = [];
         for ij in ijs {
             // Want to declare lurd as cid[4] with map() but couldn't
-            let lurd = [
+            let lurd: cid[4] = [
                 lurds[0][getx(ij + d4[0])],
                 lurds[1][getx(ij + d4[1])],
                 lurds[2][getx(ij + d4[2])],
