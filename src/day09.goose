@@ -68,7 +68,7 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
         if i < 0 || mat.m <= i || j < 0 || mat.n <= j {
             c2i['#']
         } else {
-            mat.at(i, j)
+            mat.get(i, j)
         }
     }
 
@@ -81,7 +81,7 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
         updated = false;
         for i in mat.m {
             for j in mat.n {
-                guard mat.at(i, j) == c2i['.']; // Maybe it's faster to keep the list of indices of '.'s
+                guard mat.get(i, j) == c2i['.']; // Maybe it's faster to keep the list of indices of '.'s
                 let lurd: cid[4] = [
                     left[tile(i, j - 1)],
                     up[tile(i - 1, j)],

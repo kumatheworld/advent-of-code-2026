@@ -7,7 +7,7 @@ fn common<F>(input: const u8[:]) -> u8[>..] {
     var count = 0;
     for i in mat.m - 1 {
         for j in mat.n - 1 {
-            guard mat.at(i, j);
+            guard mat.get(i, j);
             F(mat, i, j, &count); // No need to do &mat?
         }
     }
@@ -17,7 +17,7 @@ fn common<F>(input: const u8[:]) -> u8[>..] {
 fn part1(input: const u8[:]) -> u8[>..] {
     common(input) { mat, i, j, count =>
         for k in 1..min(mat.m - i, mat.n - j) {
-            if mat.at(i + k, j) && mat.at(i, j + k) && mat.at(i + k, j + k) {
+            if mat.get(i + k, j) && mat.get(i, j + k) && mat.get(i + k, j + k) {
                 count++;
             }
         }
@@ -28,7 +28,7 @@ fn part2(input: const u8[:]) -> u8[>..] {
     common(input) { mat, i, j, count =>
         for i1 in i + 1..min(mat.m, mat.n + i - j) {
             for j1 in max(0, j + i1 - mat.m + 1)..j + 1 {
-                if mat.at(i1, j1) && mat.at(i + j - j1, j + i1 - i) && mat.at(i1 + j - j1, j1 + i1 - i) {
+                if mat.get(i1, j1) && mat.get(i + j - j1, j + i1 - i) && mat.get(i1 + j - j1, j1 + i1 - i) {
                     count++;
                 }
             }
