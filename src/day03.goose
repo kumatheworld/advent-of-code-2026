@@ -1,5 +1,5 @@
 import .aoc.template;
-import .utils;
+import .matrix;
 namespace day03;
 
 fn common<F>(input: const u8[:]) -> u8[>..] {

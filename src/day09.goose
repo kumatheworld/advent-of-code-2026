@@ -1,5 +1,5 @@
 import .aoc.template;
-import .utils;
+import .matrix;
 namespace day09;
 
 type cid = i8;
