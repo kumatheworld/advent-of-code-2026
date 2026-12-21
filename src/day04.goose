@@ -1,6 +1,11 @@
 import .aoc.template;
-import .utils;
 namespace day04;
+
+// https://aardappel.github.io/goose/docs/reference.html#function-values
+fn each_step<F>(lo: i64, hi: i64, step: i64 = 1) {
+    var i = lo;
+    while i < hi { F(i); i += step; }
+}
 
 fn is_feasible(stride: i64, line: u8[:]) -> bool {
     for initial in stride {
