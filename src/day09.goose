@@ -63,42 +63,42 @@ fn d22i(od: direction, dd: direction) -> cid {
     _d2i2i[d2i]
 }
 
+fn getx(mat: const Matrix<cid>&, ij: IJ) -> cid { // An extended matrix can avoid border checks
+    let i = ij.i;
+    let j = ij.j;
+    if i < 0 || mat.m <= i || j < 0 || mat.n <= j {
+        c2i['#']
+    } else {
+        mat.get(i, j)
+    }
+}
+
+fn undamage(mat: Matrix<cid>&, i: matsize, j: matsize, lurd: cid[4]) { // Could the following 2 pattens be unified?
+    // |-
+    for d0, k in lurd[..2] {
+        guard d0 != c2i['.'];
+        let d2 = lurd[k + 2];
+        if d0 == d2 {
+            mat.set(i, j, d0);
+            return true;
+        }
+    }
+    // F7LJ
+    for d0, k in lurd {
+        guard d0 != c2i['.'];
+        let d1 = lurd[(k + 1) % lurd.len];
+        guard d1 != c2i['.'];
+        if d0 != d1 {
+            mat.set(i, j, J7FL[if d0 == c2i['-'] { k } else { (k + 2) % lurd.len }]);
+            return true;
+        }
+    }
+    // No update
+    false
+}
+
 fn common(input: const u8[:], circuit: bool) -> u8[>..] {
     var mat = input.read_matrix<cid>() { c2i[it] };
-
-    fn getx(ij: IJ) -> cid { // An extended matrix can avoid border checks
-        let i = ij.i;
-        let j = ij.j;
-        if i < 0 || mat.m <= i || j < 0 || mat.n <= j {
-            c2i['#']
-        } else {
-            mat.get(i, j)
-        }
-    }
-
-    fn undamage(i: matsize, j: matsize, lurd: cid[4]) { // Could the following 2 pattens be unified?
-        // |-
-        for d0, k in lurd[..2] {
-            guard d0 != c2i['.'];
-            let d2 = lurd[k + 2];
-            if d0 == d2 {
-                mat.set(i, j, d0);
-                return true;
-            }
-        }
-        // F7LJ
-        for d0, k in lurd {
-            guard d0 != c2i['.'];
-            let d1 = lurd[(k + 1) % lurd.len];
-            guard d1 != c2i['.'];
-            if d0 != d1 {
-                mat.set(i, j, J7FL[if d0 == c2i['-'] { k } else { (k + 2) % lurd.len }]);
-                return true;
-            }
-        }
-        // No update
-        false
-    }
 
     var ijs: IJ[>..] = [];
     for i in mat.m {
@@ -112,14 +112,14 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
         var ijs_new: IJ[>..] = [];
         for ij in ijs {
             // Want to declare lurd as cid[4] with map() but couldn't
-            guard getx(ij) == c2i['.'];
+            guard mat.getx(ij) == c2i['.'];
             let lurd: cid[4] = [
-                lurds[0][getx(ij + d4[0])],
-                lurds[1][getx(ij + d4[1])],
-                lurds[2][getx(ij + d4[2])],
-                lurds[3][getx(ij + d4[3])],
+                lurds[0][mat.getx(ij + d4[0])],
+                lurds[1][mat.getx(ij + d4[1])],
+                lurds[2][mat.getx(ij + d4[2])],
+                lurds[3][mat.getx(ij + d4[3])],
             ];
-            guard undamage(ij.i, ij.j, lurd);
+            guard mat.undamage(ij.i, ij.j, lurd);
             for d in d4 {
                 ijs_new.push(ij + d);
             }
@@ -138,7 +138,7 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
                 return step == steps;
             }
             let ijd = ij + d4[d];
-            let idx = getx(ijd);
+            let idx = mat.getx(ijd);
             let od = (d + 2) % 4; // Opposite of d
             i2ds[idx].contains(od) && ({
                 for dd in i2ds[idx] {
