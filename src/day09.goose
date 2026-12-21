@@ -76,44 +76,52 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
         }
     }
 
-    var updated = true;
-    while updated {
-        updated = false;
-        for i in mat.m {
-            for j in mat.n {
-                guard mat.get(i, j) == c2i['.']; // Maybe it's faster to keep the list of indices of '.'s
-                let ij = IJ { i, j };
-                // Want to declare lurd as cid[4] with map() but couldn't
-                let lurd = [
-                    lurds[0][getx(ij + d4[0])],
-                    lurds[1][getx(ij + d4[1])],
-                    lurds[2][getx(ij + d4[2])],
-                    lurds[3][getx(ij + d4[3])],
-                ];
-                // Could the following 2 pattens be unified?
-                // |-
-                for d0, k in lurd[..2] {
-                    guard d0 != c2i['.'];
-                    let d2 = lurd[k + 2];
-                    if d0 == d2 {
-                        mat.set(i, j, d0);
-                        updated = true;
-                        break;
-                    }
-                }
-                // F7LJ
-                for d0, k in lurd {
-                    guard d0 != c2i['.'];
-                    let d1 = lurd[(k + 1) % lurd.len];
-                    guard d1 != c2i['.'];
-                    if d0 != d1 {
-                        mat.set(i, j, J7FL[if d0 == c2i['-'] { k } else { (k + 2) % lurd.len }]);
-                        updated = true;
-                        break;
-                    }
-                }
+    var ijs: IJ[>..] = [];
+    for i in mat.m {
+        for j in mat.n {
+            if mat.get(i, j) == c2i['.'] {
+                ijs.push(IJ { i, j });
             }
         }
+    }
+    loop {
+        var ijs_new: IJ[>..] = [];
+        for ij in ijs {
+            // Want to declare lurd as cid[4] with map() but couldn't
+            let lurd = [
+                lurds[0][getx(ij + d4[0])],
+                lurds[1][getx(ij + d4[1])],
+                lurds[2][getx(ij + d4[2])],
+                lurds[3][getx(ij + d4[3])],
+            ];
+            // Could the following 2 pattens be unified?
+            // |-
+            for d0, k in lurd[..2] {
+                guard d0 != c2i['.'];
+                let d2 = lurd[k + 2];
+                if d0 == d2 {
+                    mat.set(ij.i, ij.j, d0);
+                    break;
+                }
+            }
+            // F7LJ
+            for d0, k in lurd {
+                guard d0 != c2i['.'];
+                let d1 = lurd[(k + 1) % lurd.len];
+                guard d1 != c2i['.'];
+                if d0 != d1 {
+                    mat.set(ij.i, ij.j, J7FL[if d0 == c2i['-'] { k } else { (k + 2) % lurd.len }]);
+                    break;
+                }
+            }
+            // Decide the next positions to check
+            guard getx(ij) == c2i['.']; // Would be unnecessary if the breaks can be made outer continues
+            ijs_new.push(ij);
+        }
+        if ijs_new.len == ijs.len {
+            break;
+        }
+        ijs = ijs_new.copy(); // Can we avoid copy()?
     }
 
     if circuit {
