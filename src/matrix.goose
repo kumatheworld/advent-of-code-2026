@@ -1,5 +1,5 @@
 type matsize = i32;
-struct Matrix<T> { a: T[], m: matsize, n: matsize }
+struct Matrix<T> { a: T[], m: matsize, n: matsize } // "unknown type: T"
 
 fn read_matrix<T, F>(input: const u8[:]) -> Matrix<T> {
     let lines = input.trim();
@@ -23,3 +23,13 @@ fn get(mat: const Matrix<T>&, i: matsize, j: matsize) -> T {
 fn set(mat: Matrix<T>&, i: matsize, j: matsize, x: T) {
     mat.a[mat.m * i + j] = x;
 }
+
+// Defining the following results in "src/matrix.goose:3: error: unknown type: T"
+// struct IJ { i: matsize, j: matsize }
+// fn get(mat: const Matrix<T>&, ij: IJ) -> T {
+//     mat.get(IJ.i, IJ.j)
+// }
+//
+// fn set(mat: Matrix<T>&, ij: IJ, x: T) {
+//     mat.set(IJ.i, IJ.j)
+// }
