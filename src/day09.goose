@@ -76,6 +76,30 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
         }
     }
 
+    fn undamage(i: matsize, j: matsize, lurd: cid[4]) { // Could the following 2 pattens be unified?
+        // |-
+        for d0, k in lurd[..2] {
+            guard d0 != c2i['.'];
+            let d2 = lurd[k + 2];
+            if d0 == d2 {
+                mat.set(i, j, d0);
+                return true;
+            }
+        }
+        // F7LJ
+        for d0, k in lurd {
+            guard d0 != c2i['.'];
+            let d1 = lurd[(k + 1) % lurd.len];
+            guard d1 != c2i['.'];
+            if d0 != d1 {
+                mat.set(i, j, J7FL[if d0 == c2i['-'] { k } else { (k + 2) % lurd.len }]);
+                return true;
+            }
+        }
+        // No update
+        false
+    }
+
     var ijs: IJ[>..] = [];
     for i in mat.m {
         for j in mat.n {
@@ -94,28 +118,7 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
                 lurds[2][getx(ij + d4[2])],
                 lurds[3][getx(ij + d4[3])],
             ];
-            // Could the following 2 pattens be unified?
-            // |-
-            for d0, k in lurd[..2] {
-                guard d0 != c2i['.'];
-                let d2 = lurd[k + 2];
-                if d0 == d2 {
-                    mat.set(ij.i, ij.j, d0);
-                    break;
-                }
-            }
-            // F7LJ
-            for d0, k in lurd {
-                guard d0 != c2i['.'];
-                let d1 = lurd[(k + 1) % lurd.len];
-                guard d1 != c2i['.'];
-                if d0 != d1 {
-                    mat.set(ij.i, ij.j, J7FL[if d0 == c2i['-'] { k } else { (k + 2) % lurd.len }]);
-                    break;
-                }
-            }
-            // Decide the next positions to check
-            guard getx(ij) == c2i['.']; // Would be unnecessary if the breaks can be made outer continues
+            guard !undamage(ij.i, ij.j, lurd);
             ijs_new.push(ij);
         }
         if ijs_new.len == ijs.len {
