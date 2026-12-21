@@ -126,40 +126,44 @@ fn undamage(mat: Matrix<cid>&) {
     }
 }
 
+fn undamage_all(mat: Matrix<cid>&) {
+    // Assume the top-left is 'F'. Start there and go to the right
+    const sij = IJ { 0, 0 };
+    const sd: direction = 2;
+    let steps = mat.a.fold(0 as matsize) { acc, idx => if idx == c2i['#'] { acc } else { acc + 1 } };
+    recursive fn traverse(ij: IJ, d: direction, step: matsize) -> bool {
+        // true iff the complete circuit has been made
+        if ij == sij && step > 0 {
+            return step == steps;
+        }
+        let ijd = ij + d4[d];
+        let idx = mat.getx(ijd);
+        let od = (d + 2) % 4; // Opposite of d
+        i2ds[idx].contains(od) && ({
+            for dd in i2ds[idx] {
+                guard dd != od;
+                if idx == c2i['.'] {
+                    mat.set(ijd.i, ijd.j, d22i(od, dd));
+                }
+                if traverse(ijd, dd, step + 1) {
+                    return true;
+                }
+                if idx == c2i['.'] {
+                    mat.set(ijd.i, ijd.j, c2i['.']);
+                }
+            }
+            false
+        })
+    }
+    traverse(sij, sd, 0);
+}
+
 fn common(input: const u8[:], fill: bool) -> u8[>..] {
     var mat = input.read_matrix<cid>() { c2i[it] }; // Actually let works?
     mat.undamage();
 
     if fill {
-        // Assume the top-left is 'F'. Start there and go to the right
-        const sij = IJ { 0, 0 };
-        const sd: direction = 2;
-        let steps = mat.a.fold(0 as matsize) { acc, idx => if idx == c2i['#'] { acc } else { acc + 1 } };
-        recursive fn traverse(ij: IJ, d: direction, step: matsize) -> bool {
-            // true iff the complete circuit has been made
-            if ij == sij && step > 0 {
-                return step == steps;
-            }
-            let ijd = ij + d4[d];
-            let idx = mat.getx(ijd);
-            let od = (d + 2) % 4; // Opposite of d
-            i2ds[idx].contains(od) && ({
-                for dd in i2ds[idx] {
-                    guard dd != od;
-                    if idx == c2i['.'] {
-                        mat.set(ijd.i, ijd.j, d22i(od, dd));
-                    }
-                    if traverse(ijd, dd, step + 1) {
-                        return true;
-                    }
-                    if idx == c2i['.'] {
-                        mat.set(ijd.i, ijd.j, c2i['.']);
-                    }
-                }
-                false
-            })
-        }
-        traverse(sij, sd, 0);
+        mat.undamage_all();
     }
 
     var ms = 0;
