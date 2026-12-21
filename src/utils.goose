@@ -20,6 +20,10 @@ fn get(mat: const Matrix<T>&, i: matsize, j: matsize) -> T {
     mat.a[mat.m * i + j]
 }
 
+fn set(mat: Matrix<T>&, i: matsize, j: matsize, x: T) {
+    mat.a[mat.m * i + j] = x;
+}
+
 // https://aardappel.github.io/goose/docs/reference.html#function-values
 fn each_step<F>(lo: i64, hi: i64, step: i64 = 1) {
     var i = lo;

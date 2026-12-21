@@ -72,11 +72,7 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
         }
     }
 
-    fn update(i: matsize, j: matsize, idx: cid) {
-        mat.a[mat.m * i + j] = idx;
-    }
     var updated = true;
-
     while updated {
         updated = false;
         for i in mat.m {
@@ -93,7 +89,7 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
                     guard d0 != c2i['.'];
                     let d2 = lurd[k + 2];
                     if d0 == d2 {
-                        update(i, j, d0);
+                        mat.set(i, j, d0);
                         updated = true;
                         break;
                     }
@@ -103,7 +99,7 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
                     let d1 = lurd[(k + 1) % lurd.len];
                     guard d1 != c2i['.'];
                     if d0 != d1 {
-                        update(i, j, J7FL[if d0 == c2i['-'] { k } else { (k + 2) % lurd.len }]);
+                        mat.set(i, j, J7FL[if d0 == c2i['-'] { k } else { (k + 2) % lurd.len }]);
                         updated = true;
                         break;
                     }
@@ -131,13 +127,13 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
                 for dd in i2ds[idx] {
                     guard dd != od;
                     if idx == c2i['.'] {
-                        update(ii, jj, d22i(od, dd));
+                        mat.set(ii, jj, d22i(od, dd));
                     }
                     if traverse(ii, jj, dd, step + 1) {
                         return true;
                     }
                     if idx == c2i['.'] {
-                        update(ii, jj, c2i['.']);
+                        mat.set(ii, jj, c2i['.']);
                     }
                 }
                 false
