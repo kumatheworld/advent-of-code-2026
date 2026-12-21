@@ -126,11 +126,11 @@ fn undamage(mat: Matrix<cid>&) {
     }
 }
 
-fn common(input: const u8[:], circuit: bool) -> u8[>..] {
+fn common(input: const u8[:], fill: bool) -> u8[>..] {
     var mat = input.read_matrix<cid>() { c2i[it] }; // Actually let works?
     mat.undamage();
 
-    if circuit {
+    if fill {
         // Assume the top-left is 'F'. Start there and go to the right
         const sij = IJ { 0, 0 };
         const sd: direction = 2;
