@@ -11,11 +11,13 @@ fn _get_c2i() -> cid[256] {
     c2i
 }
 const c2i = _get_c2i();
-const left = "|.|--|-|".map() { c2i[it] };
-const up = "-.|-||--".map() { c2i[it] };
-const right = "|.|-|-|-".map() { c2i[it] };
-const down = "-.|---||".map() { c2i[it] };
-const J7FL = "J7FL".map() { c2i[it] };
+const lurds = [ // What each symbol in the position looks like to the center
+    [c2i['|'], c2i['.'], c2i['|'], c2i['-'], c2i['-'], c2i['|'], c2i['-'], c2i['|']],
+    [c2i['-'], c2i['.'], c2i['|'], c2i['-'], c2i['|'], c2i['|'], c2i['-'], c2i['-']],
+    [c2i['|'], c2i['.'], c2i['|'], c2i['-'], c2i['|'], c2i['-'], c2i['|'], c2i['-']],
+    [c2i['-'], c2i['.'], c2i['|'], c2i['-'], c2i['-'], c2i['-'], c2i['|'], c2i['|']],
+];
+const J7FL = [c2i['J'], c2i['7'], c2i['F'], c2i['L']];
 
 fn _get_i2ms() -> i64[8] {
     var i2ms = [0; 8];
@@ -29,9 +31,9 @@ fn _get_i2ms() -> i64[8] {
 }
 const i2ms = _get_i2ms();
 
+struct IJ { i: matsize, j: matsize }
 type direction = i8; // left, up, right, bottom
-const di: matsize[4] = [0, -1, 0, 1];
-const dj: matsize[4] = [-1, 0, 1, 0];
+const d4 = [IJ { 0, -1 }, IJ { -1, 0 }, IJ { 0, 1 }, IJ { 1, 0 }];
 
 fn _get_i2ds() -> direction[..4][8] { // Where you can go next from each symbol
     var i2ds: direction[..4][8] = [[]; 8];
@@ -64,7 +66,9 @@ fn d22i(od: direction, dd: direction) -> cid {
 fn common(input: const u8[:], circuit: bool) -> u8[>..] {
     var mat = input.read_matrix<cid>() { c2i[it] };
 
-    fn tile(i: matsize, j: matsize) -> cid { // Maybe it's better if we build an extended matrix
+    fn getx(ij: IJ) -> cid { // An extended matrix can avoid border checks
+        let i = ij.i;
+        let j = ij.j;
         if i < 0 || mat.m <= i || j < 0 || mat.n <= j {
             c2i['#']
         } else {
@@ -78,11 +82,13 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
         for i in mat.m {
             for j in mat.n {
                 guard mat.get(i, j) == c2i['.']; // Maybe it's faster to keep the list of indices of '.'s
-                let lurd: cid[4] = [
-                    left[tile(i, j - 1)],
-                    up[tile(i - 1, j)],
-                    right[tile(i, j + 1)],
-                    down[tile(i + 1, j)],
+                let ij = IJ { i, j };
+                // Want to declare lurd as cid[4] with map() but couldn't
+                let lurd = [
+                    lurds[0][getx(ij + d4[0])],
+                    lurds[1][getx(ij + d4[1])],
+                    lurds[2][getx(ij + d4[2])],
+                    lurds[3][getx(ij + d4[3])],
                 ];
                 // Could the following 2 pattens be unified?
                 // |-
@@ -112,36 +118,34 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
 
     if circuit {
         // Assume the top-left is 'F'. Start there and go to the right
-        const si: matsize   = 0;
-        const sj: matsize   = 0;
+        const sij = IJ { 0, 0 };
         const sd: direction = 2;
         let steps = mat.a.fold(0 as matsize) { acc, idx => if idx == c2i['#'] { acc } else { acc + 1 } };
-        recursive fn traverse(i: matsize, j: matsize, d: direction, step: matsize) -> bool {
+        recursive fn traverse(ij: IJ, d: direction, step: matsize) -> bool {
             // true iff the complete circuit has been made
-            if i == si && j == sj && step > 0 {
+            if ij == sij && step > 0 {
                 return step == steps;
             }
-            let ii = i + di[d];
-            let jj = j + dj[d];
-            let idx = tile(ii, jj);
+            let ijd = ij + d4[d];
+            let idx = getx(ijd);
             let od = (d + 2) % 4; // Opposite of d
             i2ds[idx].contains(od) && ({
                 for dd in i2ds[idx] {
                     guard dd != od;
                     if idx == c2i['.'] {
-                        mat.set(ii, jj, d22i(od, dd));
+                        mat.set(ijd.i, ijd.j, d22i(od, dd));
                     }
-                    if traverse(ii, jj, dd, step + 1) {
+                    if traverse(ijd, dd, step + 1) {
                         return true;
                     }
                     if idx == c2i['.'] {
-                        mat.set(ii, jj, c2i['.']);
+                        mat.set(ijd.i, ijd.j, c2i['.']);
                     }
                 }
                 false
             })
         }
-        traverse(si, sj, sd, 0);
+        traverse(sij, sd, 0);
     }
 
     var ms = 0;
