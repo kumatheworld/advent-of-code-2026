@@ -84,7 +84,8 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
                     right[tile(i, j + 1)],
                     down[tile(i + 1, j)],
                 ];
-                // The following could be more elegant
+                // Could the following 2 pattens be unified?
+                // |-
                 for d0, k in lurd[..2] {
                     guard d0 != c2i['.'];
                     let d2 = lurd[k + 2];
@@ -94,6 +95,7 @@ fn common(input: const u8[:], circuit: bool) -> u8[>..] {
                         break;
                     }
                 }
+                // F7LJ
                 for d0, k in lurd {
                     guard d0 != c2i['.'];
                     let d1 = lurd[(k + 1) % lurd.len];
