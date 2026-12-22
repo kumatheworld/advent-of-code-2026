@@ -1,10 +1,6 @@
 import .aoc.template;
 namespace day08;
 
-extern "c" { // Why do we need this here while we didn't need it in day07.goose?
-    fn sqrt(x: f64) -> f64;
-}
-
 fn common(input: const u8[:], offset) -> u8[>..] {
     let lines = input.split('\n');
     var _, seed, _ = lines[0].split_once(": ");
@@ -18,7 +14,7 @@ fn common(input: const u8[:], offset) -> u8[>..] {
         if n < 0 {
             seed[n + seed.len]
         } else {
-            let i = ((sqrt(8 * n + 1) - 1) / 2) as i64; // Could have a rounding error
+            let i = ((sqrt((8 * n + 1) as f64) - 1) / 2) as i64; // Could have a rounding error
             at(i * (i + 5) / 2 - n - seed.len) // 2*i - (n-i(i+1)/2) - seed.len
         }
     }
