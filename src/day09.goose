@@ -31,7 +31,6 @@ fn _get_i2ms() -> i64[8] {
 }
 const i2ms = _get_i2ms();
 
-struct IJ { i: matsize, j: matsize }
 type direction = i8; // left, up, right, bottom
 const d4 = [IJ { 0, -1 }, IJ { -1, 0 }, IJ { 0, 1 }, IJ { 1, 0 }];
 
@@ -69,17 +68,17 @@ fn getx(mat: const Matrix<cid>&, ij: IJ) -> cid { // An extended matrix can avoi
     if i < 0 || mat.m <= i || j < 0 || mat.n <= j {
         c2i['#']
     } else {
-        mat.get(i, j)
+        mat.get(ij)
     }
 }
 
-fn undamage_ij(mat: Matrix<cid>&, i: matsize, j: matsize, lurd: cid[4]) { // Could the following 2 patterns be unified?
+fn undamage_ij(mat: Matrix<cid>&, ij: IJ, lurd: cid[4]) { // Could the following 2 patterns be unified?
     // |-
     for d0, k in lurd[..2] {
         guard d0 != c2i['.'];
         let d2 = lurd[k + 2];
         if d0 == d2 {
-            mat.set(i, j, d0);
+            mat.set(ij, d0);
             return true;
         }
     }
@@ -89,7 +88,7 @@ fn undamage_ij(mat: Matrix<cid>&, i: matsize, j: matsize, lurd: cid[4]) { // Cou
         let d1 = lurd[(k + 1) % lurd.len];
         guard d1 != c2i['.'];
         if d0 != d1 {
-            mat.set(i, j, J7FL[if d0 == c2i['-'] { k } else { (k + 2) % lurd.len }]);
+            mat.set(ij, J7FL[if d0 == c2i['-'] { k } else { (k + 2) % lurd.len }]);
             return true;
         }
     }
@@ -117,7 +116,7 @@ fn undamage(mat: Matrix<cid>&) {
                 lurds[2][mat.getx(ij + d4[2])],
                 lurds[3][mat.getx(ij + d4[3])],
             ];
-            guard mat.undamage_ij(ij.i, ij.j, lurd);
+            guard mat.undamage_ij(ij, lurd);
             for d in d4 {
                 ijs_new.push(ij + d);
             }
@@ -143,13 +142,13 @@ fn undamage_all(mat: Matrix<cid>&) {
             for dd in i2ds[idx] {
                 guard dd != od;
                 if idx == c2i['.'] {
-                    mat.set(ijd.i, ijd.j, d22i(od, dd));
+                    mat.set(ijd, d22i(od, dd));
                 }
                 if traverse(ijd, dd, step + 1) {
                     return true;
                 }
                 if idx == c2i['.'] {
-                    mat.set(ijd.i, ijd.j, c2i['.']);
+                    mat.set(ijd, c2i['.']);
                 }
             }
             false
