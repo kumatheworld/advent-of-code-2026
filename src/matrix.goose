@@ -24,12 +24,18 @@ fn set(mat: Matrix<T>&, i: matsize, j: matsize, x: T) {
     mat.a[mat.m * i + j] = x;
 }
 
-// Defining the following results in "src/matrix.goose:3: error: unknown type: T"
+// Defining the following results in "src/matrix.goose:2: error: unknown type: T"
 // struct IJ { i: matsize, j: matsize }
+//
 // fn get(mat: const Matrix<T>&, ij: IJ) -> T {
-//     mat.get(IJ.i, IJ.j)
+//     mat.get(ij.i, ij.j)
 // }
 //
 // fn set(mat: Matrix<T>&, ij: IJ, x: T) {
-//     mat.set(IJ.i, IJ.j)
+//     mat.set(ij.i, ij.j, x)
+// }
+
+// Or even just the following
+// fn get0(mat: const Matrix<T>&) -> T {
+//     mat.get(0, 0)
 // }
