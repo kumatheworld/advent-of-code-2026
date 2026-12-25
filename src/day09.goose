@@ -4,7 +4,7 @@ namespace day09;
 
 type cid = i8;
 fn _get_c2i() -> cid[256] {
-    var c2i: cid[256] = [0; 256];
+    let c2i: cid[256] = [0; 256];
     for c, i in "#.|-F7LJ" {
         c2i[c] = i as cid;
     }
@@ -20,7 +20,7 @@ const lurds = [ // What each symbol in the position looks like to the center
 const J7FL = [c2i['J'], c2i['7'], c2i['F'], c2i['L']];
 
 fn _get_i2ms() -> i64[8] {
-    var i2ms = [0; 8];
+    let i2ms = [0; 8];
     i2ms[c2i['|']] = 2;
     i2ms[c2i['-']] = 3;
     i2ms[c2i['F']] = 5;
@@ -35,7 +35,7 @@ type direction = i8; // left, up, right, bottom
 const d4 = [IJ { 0, -1 }, IJ { -1, 0 }, IJ { 0, 1 }, IJ { 1, 0 }];
 
 fn _get_i2ds() -> direction[..4][8] { // Where you can go next from each symbol
-    var i2ds: direction[..4][8] = [[]; 8];
+    let i2ds: direction[..4][8] = [[]; 8];
     i2ds[c2i['#']] = [];
     i2ds[c2i['.']] = [0, 1, 2, 3];
     i2ds[c2i['|']] = [1, 3];
@@ -49,7 +49,7 @@ fn _get_i2ds() -> direction[..4][8] { // Where you can go next from each symbol
 const i2ds = _get_i2ds();
 
 fn _get_d2i2i() -> cid[6] { // Where you can go next from each symbol
-    var d2i2i: cid[6] = [0; 6];
+    let d2i2i: cid[6] = [0; 6];
     for idx, i in "J-7L|F" {
         d2i2i[i] = c2i[idx];
     }
@@ -106,7 +106,7 @@ fn undamage(mat: Matrix<cid>&) {
         }
     }
     while ijs.len > 0 {
-        var ijs_new: IJ[>..] = [];
+        let ijs_new: IJ[>..] = [];
         for ij in ijs {
             // Want to declare lurd as cid[4] with map() but couldn't
             guard mat.getx(ij) == c2i['.'];
@@ -158,7 +158,7 @@ fn undamage_all(mat: Matrix<cid>&) {
 }
 
 fn common(input: const u8[:], fill: bool) -> u8[>..] {
-    var mat = input.read_matrix<cid>() { c2i[it] }; // Actually let works?
+    let mat = input.read_matrix<cid>() { c2i[it] };
     mat.undamage();
 
     if fill {

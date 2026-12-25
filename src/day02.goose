@@ -6,7 +6,7 @@ const colors = "roygbv";
 
 // Can dictionaries be initialized with items so the following would be unnecessary?
 fn create_color2position() -> dictionary<u8, u8> {
-    var d = dictionary<u8, u8> {};
+    let d = dictionary<u8, u8> {};
     for c, i in colors {
         d.insert(c, i as u8);
     }

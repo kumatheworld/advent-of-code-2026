@@ -15,7 +15,7 @@ fn parse_u8(c: u8) -> u8 {
 }
 
 fn parse_ops(input: const u8[:]) -> Operator..[>..] {
-    var ops: Operator..[>..] = []; // encode each operation in 16 bits
+    let ops: Operator..[>..] = []; // encode each operation in 16 bits
     input.trim().each_split(' ') {
         let s = it[1..it.len - 1];
         ops.push(
@@ -41,7 +41,7 @@ fn parse_ops(input: const u8[:]) -> Operator..[>..] {
 }
 
 fn press_buttons<F>(results: i64[>..]&, ops: const Operator..[:]) {
-    var news: i64[>..] = [];
+    let news: i64[>..] = [];
     for r in results {
         for op in ops {
             let t = match op {
@@ -49,7 +49,7 @@ fn press_buttons<F>(results: i64[>..]&, ops: const Operator..[:]) {
                 Multiply x => r * x.d,
                 Divide x => r / x.d,
                 Replace x => {
-                    var s = str(r);
+                    let s = str(r);
                     for &c in s {
                         if c.parse_digit(10) == x.d0 {
                             c = x.d1 + '0';
@@ -84,7 +84,7 @@ fn press_buttons<F>(results: i64[>..]&, ops: const Operator..[:]) {
 
 fn part1(input: const u8[:]) -> u8[>..] {
     let ops = parse_ops(input);
-    var results: i64[>..] = [0];
+    let results: i64[>..] = [0];
     const reps = 3;
     for x in reps {
         results.press_buttons(ops) { true };
@@ -94,7 +94,7 @@ fn part1(input: const u8[:]) -> u8[>..] {
 
 fn part2(input: const u8[:]) -> u8[>..] {
     let ops = parse_ops(input);
-    var results: i64[>..] = [0];
+    let results: i64[>..] = [0];
     var rl = 0;
     while results.len > rl {
         rl = results.len;

@@ -5,13 +5,13 @@ namespace day01;
 struct Counter { id: i64, count: u64 }
 
 fn common<F>(input: const u8[:]) -> u8[>..] {
-    var d = dictionary<i64, u64> {};
+    let d = dictionary<i64, u64> {};
     input.trim().each_split('\n') {
         let n, ok = it.trim().parse_int();
         d.update(n, 0) { it++; };
     }
 
-    var c: Counter[>..] = [];
+    let c: Counter[>..] = [];
     d.each() { k, v =>
         c.push(Counter { k, v })
     }

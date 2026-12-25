@@ -45,7 +45,7 @@ fn norm(v: const Entry[:]) -> scalar {
 }
 
 fn isub(u: Entry[>..<]&, v: const Entry[:]) {
-    var w: Entry[>..] = [];
+    let w: Entry[>..] = [];
     var i = 0;
     var j = 0;
     while i < u.len || j < v.len {
@@ -91,7 +91,7 @@ fn parse_coordinates(s: const u8[:]) -> v2 {
 }
 
 fn common(input: const u8[:], target: const u8[:]) -> u8[>..] {
-    var n2v = dictionary<const u8[:], vid> {}; // name to vid
+    let n2v = dictionary<const u8[:], vid> {}; // name to vid
     var index: vid = -1;
     var vt:    vid = -1; // target vid
 
@@ -109,13 +109,13 @@ fn common(input: const u8[:], target: const u8[:]) -> u8[>..] {
         }
     }
 
-    var q:     Entry[>..]  = [];
-    var qids:  vid[>..]    = [0];
-    var ru:    Entry[>..]  = []; // upper elements
-    var ruids: vid[>..]    = [0];
-    var rd:    scalar[>..] = []; // diagonal elements
-    var b:     v2[>..]     = [];
-    var i:     vid         = 0;
+    let q:     Entry[>..]  = [];
+    let qids:  vid[>..]    = [0];
+    let ru:    Entry[>..]  = []; // upper elements
+    let ruids: vid[>..]    = [0];
+    let rd:    scalar[>..] = []; // diagonal elements
+    let b:     v2[>..]     = [];
+    var i: vid = 0;
     input.trim().each_split('\n') {
         let line = it.trim().split(' ');
         var ai: Entry[..3] = [];
@@ -143,8 +143,8 @@ fn common(input: const u8[:], target: const u8[:]) -> u8[>..] {
         ai.sort() { a, b => a.id < b.id };
 
         // A^T = QR
-        var qi:  Entry[>..<] = ai.copy();
-        var rui: Entry[>..]  = [];
+        let qi:  Entry[>..<] = ai.copy();
+        let rui: Entry[>..]  = [];
         for j in i as vid {
             let qj = q[qids[j]..qids[j + 1]];
             let rij = ai.dot(qj);
@@ -171,7 +171,7 @@ fn common(input: const u8[:], target: const u8[:]) -> u8[>..] {
     }
 
     // R^Ty = b
-    var y: v2[>..] = [];
+    let y: v2[>..] = [];
     for bi, i in b {
         var yi = bi;
         for rij in ru[ruids[i]..ruids[i + 1]] {

@@ -37,7 +37,7 @@ fn part1(input: const u8[:]) -> u8[>..] {
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
-    var line: u8[>..] = "";
+    let line: u8[>..] = "";
     input.trim().each_split('\n') { // Can we use fold()?
         line.append(it.trim());
     }

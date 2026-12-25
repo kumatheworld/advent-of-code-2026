@@ -6,7 +6,7 @@ fn common(input: const u8[:], offset) -> u8[>..] {
     var _, seed, _ = lines[0].split_once(": ");
     let _, ss, _ = lines[1].split_once(": ");
     let _, ls, _ = lines[2].split_once(": ");
-    var s: u8[>..] = seed;
+    let s: u8[>..] = seed;
     let start = offset - seed.len + ss.parse_int() - 1;
     let end = start + ls.parse_int();
 
@@ -19,7 +19,7 @@ fn common(input: const u8[:], offset) -> u8[>..] {
         }
     }
 
-    var pw: u8[>..] = "";
+    let pw: u8[>..] = "";
     for j in start..end {
         pw.push(at(j));
     }

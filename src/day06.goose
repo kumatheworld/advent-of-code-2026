@@ -16,7 +16,7 @@ type v2 = vec2<coord>;
 struct AdjList { u: vertex, vs: vertices }
 
 fn create_graph(input: const u8[:]) -> graph {
-    var g = graph {};
+    let g = graph {};
     input.trim().each_split('\n') {
         let us, vss, ok = it.trim().split_once('-');
         guard ok else { abort(str("Invalid input: ", it)) };
@@ -39,9 +39,9 @@ fn remove_vertex(vs: vertices&, v: vertex) { // No direct removal?
 }
 
 fn part1(input: const u8[:]) -> u8[>..] {
-    var g = create_graph(input);
+    let g = create_graph(input);
     loop {
-        var als: AdjList[>..] = [];
+        let als: AdjList[>..] = [];
         g.each() { u, vs =>
             if vs.len < 3 {
                 als.push(AdjList { u, vs });
@@ -62,7 +62,7 @@ fn part1(input: const u8[:]) -> u8[>..] {
 }
 
 fn part2(input: const u8[:]) -> u8[>..] {
-    var g = create_graph(input);
+    let g = create_graph(input);
     // Can we unify the following?
     let q123 = match g.count {
         9 => [v2 { 11, 20 }, v2 { 10, 22 }, v2 { 12, 20 }],
@@ -72,7 +72,7 @@ fn part2(input: const u8[:]) -> u8[>..] {
         9 => 7,
         _ => 2026,
     };
-    var p123 = [v2 { -1, -1 }; 3];
+    let p123 = [v2 { -1, -1 }; 3];
     var p2026 = v2 { -1, -1 };
     let size = g.count.isqrt() as coord;
 
@@ -87,8 +87,8 @@ fn part2(input: const u8[:]) -> u8[>..] {
     var us: vertex[>..<] = [tip()];
     var p = v2 { 0, 0 };
     for i in 2 * size - 1 { // BFS diagonally
-        var vs: vertex[>..] = [];
-        var vp: vertex      = -1;
+        let vs: vertex[>..] = [];
+        var vp: vertex = -1;
         for u, j in us {
             match u {
                 1 => { p123[0] = p; },
