@@ -33,7 +33,6 @@ fn min_instructions(line: u8[:]) -> i64 {
 }
 
 fn part1(input: const u8[:]) -> u8[>..] {
-    var count = 0;
     str(input.trim().split('\n').fold(0) { acc, line => acc + min_instructions(line.trim()) })
 }
 
