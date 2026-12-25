@@ -3,6 +3,7 @@ import .matrix;
 namespace day09;
 
 type cid = i8;
+
 fn _get_c2i() -> cid[256] {
     let c2i: cid[256] = [0; 256];
     for c, i in "#.|-F7LJ" {
@@ -11,6 +12,11 @@ fn _get_c2i() -> cid[256] {
     c2i
 }
 const c2i = _get_c2i();
+
+fn is(idx: cid, c: u8) -> bool {
+    idx == c2i[c]
+}
+
 const lurds = [ // What each symbol in the position looks like to the center
     [c2i['|'], c2i['.'], c2i['|'], c2i['-'], c2i['-'], c2i['|'], c2i['-'], c2i['|']],
     [c2i['-'], c2i['.'], c2i['|'], c2i['-'], c2i['|'], c2i['|'], c2i['-'], c2i['-']],
@@ -75,7 +81,7 @@ fn getx(mat: const Matrix<cid>&, ij: IJ) -> cid { // An extended matrix can avoi
 fn undamage_ij(mat: Matrix<cid>&, ij: IJ, lurd: cid[4]) { // Could the following 2 patterns be unified?
     // |-
     for d0, k in lurd[..2] {
-        guard d0 != c2i['.'];
+        guard !d0.is('.');
         let d2 = lurd[k + 2];
         if d0 == d2 {
             mat.set(ij, d0);
@@ -84,11 +90,11 @@ fn undamage_ij(mat: Matrix<cid>&, ij: IJ, lurd: cid[4]) { // Could the following
     }
     // F7LJ
     for d0, k in lurd {
-        guard d0 != c2i['.'];
+        guard !d0.is('.');
         let d1 = lurd[(k + 1) % lurd.len];
-        guard d1 != c2i['.'];
+        guard !d1.is('.');
         if d0 != d1 {
-            mat.set(ij, J7FL[if d0 == c2i['-'] { k } else { (k + 2) % lurd.len }]);
+            mat.set(ij, J7FL[if d0.is('-') { k } else { (k + 2) % lurd.len }]);
             return true;
         }
     }
@@ -100,7 +106,7 @@ fn undamage(mat: Matrix<cid>&) {
     var ijs: IJ[>..] = [];
     for i in mat.m {
         for j in mat.n {
-            if mat.get(i, j) == c2i['.'] {
+            if mat.get(i, j).is('.') {
                 ijs.push(IJ { i, j });
             }
         }
@@ -109,7 +115,7 @@ fn undamage(mat: Matrix<cid>&) {
         let ijs_new: IJ[>..] = [];
         for ij in ijs {
             // Want to declare lurd as cid[4] with map() but couldn't
-            guard mat.getx(ij) == c2i['.'];
+            guard mat.getx(ij).is('.');
             let lurd: cid[4] = [
                 lurds[0][mat.getx(ij + d4[0])],
                 lurds[1][mat.getx(ij + d4[1])],
@@ -129,7 +135,7 @@ fn undamage_all(mat: Matrix<cid>&) {
     // Assume the top-left is 'F'. Start there and go to the right
     const sij = IJ { 0, 0 };
     const sd: direction = 2;
-    let steps = mat.a.fold(0 as matsize) { acc, idx => if idx == c2i['#'] { acc } else { acc + 1 } };
+    let steps = mat.a.fold(0 as matsize) { acc, idx => if idx.is('#') { acc } else { acc + 1 } };
     recursive fn traverse(ij: IJ, d: direction, step: matsize) -> bool {
         // true iff the complete circuit has been made
         if ij == sij && step > 0 {
@@ -141,13 +147,13 @@ fn undamage_all(mat: Matrix<cid>&) {
         i2ds[idx].contains(od) && ({
             for dd in i2ds[idx] {
                 guard dd != od;
-                if idx == c2i['.'] {
+                if idx.is('.') {
                     mat.set(ijd, d22i(od, dd));
                 }
                 if traverse(ijd, dd, step + 1) {
                     return true;
                 }
-                if idx == c2i['.'] {
+                if idx.is('.') {
                     mat.set(ijd, c2i['.']);
                 }
             }
