@@ -6,8 +6,8 @@ type cid = i8;
 
 fn _get_c2i() -> cid[256] {
     let c2i: cid[256] = [0; 256];
-    for c, i in "#.|-F7LJ" {
-        c2i[c] = i as cid;
+    for c, i: cid in "#.|-F7LJ" {
+        c2i[c] = i;
     }
     c2i
 }
