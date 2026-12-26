@@ -2,11 +2,12 @@ import .aoc.template;
 import .matrix;
 namespace day09;
 
-type cid = i8;
+type cid = i64; // Could be smaller
+const symbols: u8[8] = "#.|-F7LJ";
 
 fn _get_c2i() -> cid[256] {
     let c2i: cid[256] = [0; 256];
-    for c, i: cid in "#.|-F7LJ" {
+    for c, i: cid in symbols {
         c2i[c] = i;
     }
     c2i
@@ -15,6 +16,10 @@ const c2i = _get_c2i();
 
 fn is(idx: cid, c: u8) -> bool {
     idx == c2i[c]
+}
+
+fn pprints(mat: const Matrix<cid>&) { // pprint clashes
+    mat.pprint() { symbols[it % 8] };
 }
 
 const lurds = [ // What each symbol in the position looks like to the center
@@ -39,6 +44,10 @@ const i2ms = _get_i2ms();
 
 type direction = i8; // left, up, right, bottom
 const d4 = [IJ { 0, -1 }, IJ { -1, 0 }, IJ { 0, 1 }, IJ { 1, 0 }];
+
+fn opposite(d: direction) -> direction {
+    (d + 2) % 4
+}
 
 fn _get_i2ds() -> direction[..4][8] { // Where you can go next from each symbol
     let i2ds: direction[..4][8] = [[]; 8];
@@ -68,33 +77,37 @@ fn d22i(od: direction, dd: direction) -> cid {
     _d2i2i[d2i]
 }
 
+fn get8(mat: const Matrix<cid>&, ij: IJ) -> cid {
+    mat.get(ij) % 8
+}
+
 fn getx(mat: const Matrix<cid>&, ij: IJ) -> cid { // An extended matrix can avoid border checks
     let i = ij.i;
     let j = ij.j;
     if i < 0 || mat.m <= i || j < 0 || mat.n <= j {
         c2i['#']
     } else {
-        mat.get(ij)
+        mat.get8(ij)
     }
 }
 
-fn undamage_ij(mat: Matrix<cid>&, ij: IJ, lurd: cid[4]) { // Could the following 2 patterns be unified?
+fn undamage_ij(mat: Matrix<cid>&, ij: IJ, lurd: cid[4], offset: cid = 0) { // Could the following 2 patterns be unified?
     // |-
     for d0, k in lurd[..2] {
         guard !d0.is('.');
         let d2 = lurd[k + 2];
         if d0 == d2 {
-            mat.set(ij, d0);
+            mat.set(ij, d0 + offset);
             return true;
         }
     }
     // F7LJ
-    for d0, k in lurd {
+    for d0, k: direction in lurd {
         guard !d0.is('.');
         let d1 = lurd[(k + 1) % lurd.len];
         guard !d1.is('.');
         if d0 != d1 {
-            mat.set(ij, J7FL[if d0.is('-') { k } else { (k + 2) % lurd.len }]);
+            mat.set(ij, J7FL[if d0.is('-') { k } else { k.opposite() }] + offset);
             return true;
         }
     }
@@ -102,12 +115,13 @@ fn undamage_ij(mat: Matrix<cid>&, ij: IJ, lurd: cid[4]) { // Could the following
     false
 }
 
-fn undamage(mat: Matrix<cid>&) {
+fn undamage(mat: Matrix<cid>&, offset: cid = 0) {
     var ijs: IJ[>..] = [];
     for i in mat.m {
         for j in mat.n {
-            if mat.get(i, j).is('.') {
-                ijs.push(IJ { i, j });
+            let ij = IJ { i, j };
+            if mat.get8(ij).is('.') {
+                ijs.push(ij);
             }
         }
     }
@@ -122,7 +136,7 @@ fn undamage(mat: Matrix<cid>&) {
                 lurds[2][mat.getx(ij + d4[2])],
                 lurds[3][mat.getx(ij + d4[3])],
             ];
-            guard mat.undamage_ij(ij, lurd);
+            guard mat.undamage_ij(ij, lurd, offset);
             for d in d4 {
                 ijs_new.push(ij + d);
             }
@@ -131,39 +145,86 @@ fn undamage(mat: Matrix<cid>&) {
     }
 }
 
+enum Circuit { Full, Short, Unknown }
+
+fn circuit_from_a_neighbor_of(mat: const Matrix<cid>&, ij0: IJ) -> Circuit {
+    let ijs: IJ[..3] = [ij0];
+    for d: direction in 4 { // Add those not immediately connected to ij0
+        // Could be even shorter if the two ij1s are 2 steps away
+        let ij1 = ij0 + d4[d];
+        let idx = mat.getx(ij1);
+        guard !(idx.is('#') || idx.is('.') || i2ds[idx].contains(d.opposite()));
+        ijs.push(ij1);
+    }
+    let visited = Matrix<bool> { mat.a.map() { false }, mat.m, mat.n };
+    for ij1 in ijs {
+        guard !visited.get(ij1);
+        var ij = ij1;
+        var idx = mat.get8(ij);
+        var d = i2ds[idx][0];
+        while !idx.is('.') {
+            if visited.get(ij) {
+                if ij != ij1 {
+                    break;
+                }
+                for v, k in visited.a {
+                    let idx = mat.a[k] % 8;
+                    if !(v || idx.is('#')) {
+                        return Circuit.Short;
+                    }
+                }
+                return Circuit.Full;
+            }
+            visited.set(ij, true);
+            ij += d4[d];
+            idx = mat.get8(ij);
+            let d2 = i2ds[idx];
+            d = if d2[0] == d.opposite() { d2[1] } else { d2[0] };
+        }
+    }
+    Circuit.Unknown
+}
+
 fn undamage_all(mat: Matrix<cid>&) {
     // Assume the top-left is 'F'. Start there and go to the right
     const sij = IJ { 0, 0 };
     const sd: direction = 2;
-    let steps = mat.a.fold(0 as matsize) { acc, idx => if idx.is('#') { acc } else { acc + 1 } };
-    recursive fn traverse(ij: IJ, d: direction, step: matsize) -> bool {
-        // true iff the complete circuit has been made
-        if ij == sij && step > 0 {
-            return step == steps;
-        }
+    if mat.circuit_from_a_neighbor_of(sij) == Circuit.Full { return; }
+    recursive fn traverse(ij: IJ, d: direction, offset: cid) -> bool {
+        // true iff an entire circuit has been made
         let ijd = ij + d4[d];
-        let idx = mat.getx(ijd);
-        let od = (d + 2) % 4; // Opposite of d
-        i2ds[idx].contains(od) && ({
-            for dd in i2ds[idx] {
-                guard dd != od;
-                if idx.is('.') {
-                    mat.set(ijd, d22i(od, dd));
-                    mat.undamage(o8);
-                    if mat.has_circuit_from_a_neighbor_of(ijd) {
-                        return !mat.a.any() { it.is('.') };
-                        return !mat.a.any() { it.is('.') };
+        let idx = mat.get8(ijd);
+        let od = d.opposite();
+        for dd in i2ds[idx] {
+            guard dd != od;
+            if idx.is('.') {
+                guard i2ds[mat.getx(ijd + d4[dd])].contains(dd.opposite());
+                let o8 = offset + 8;
+                mat.set(ijd, d22i(od, dd) + o8);
+                mat.undamage(o8);
+                match mat.circuit_from_a_neighbor_of(ijd) {
+                    Full => {
+                        return true;
+                    },
+                    Short => {},
+                    Unknown => {
+                        if traverse(ijd, dd, o8) {
+                            return true;
+                        }
+                    },
+                }
+                for &jdx in mat.a {
+                    if jdx >= o8 {
+                        jdx = c2i['.'];
                     }
                 }
-                if traverse(ijd, dd, step + 1) {
+            } else {
+                if traverse(ijd, dd, offset) { // Don't move one step at a time; move forward until '.'
                     return true;
                 }
-                if idx.is('.') {
-                    mat.set(ijd, c2i['.']);
-                }
             }
-            false
-        })
+        }
+        false
     }
     traverse(sij, sd, 0);
 }
@@ -174,14 +235,17 @@ fn common(input: const u8[:], fill: bool) -> u8[>..] {
 
     if fill {
         mat.undamage_all();
+        for &idx in mat.a {
+            idx %= 8;
+        }
     }
 
     var ms = 0;
-    var idx = 0;
+    var k = 0;
     for i in mat.m {
         for j in mat.n {
-            ms += i2ms[mat.a[idx]] * (1 + i + 1000 * j);
-            idx++;
+            ms += i2ms[mat.a[k]] * (1 + i + 1000 * j);
+            k++;
         }
     }
     str(ms)
