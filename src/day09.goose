@@ -149,6 +149,11 @@ fn undamage_all(mat: Matrix<cid>&) {
                 guard dd != od;
                 if idx.is('.') {
                     mat.set(ijd, d22i(od, dd));
+                    mat.undamage(o8);
+                    if mat.has_circuit_from_a_neighbor_of(ijd) {
+                        return !mat.a.any() { it.is('.') };
+                        return !mat.a.any() { it.is('.') };
+                    }
                 }
                 if traverse(ijd, dd, step + 1) {
                     return true;

@@ -32,3 +32,16 @@ fn get<T>(mat: const Matrix<T>&, ij: IJ) -> T {
 fn set<T>(mat: Matrix<T>&, ij: IJ, x: T) {
     mat.set(ij.i, ij.j, x)
 }
+
+fn pprint<F>(mat: const Matrix<T>&) {
+    let s: u8[>..] = "";
+    var idx = 0;
+    for i in mat.m {
+        for j in mat.n {
+            s.push(F(mat.a[idx]));
+            idx++;
+        }
+        s.push('\n');
+    }
+    print(s[..s.len - 1]);
+}
