@@ -45,3 +45,7 @@ fn pprint<F>(mat: const Matrix<T>&) {
     }
     print(s[..s.len - 1]);
 }
+
+fn pprint(mat: const Matrix<bool>&) {
+    mat.pprint() { if it { 'o' } else { 'x' } };
+}
