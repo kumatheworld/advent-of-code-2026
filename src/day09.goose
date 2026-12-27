@@ -145,88 +145,85 @@ fn undamage(mat: Matrix<cid>&, offset: cid = 0) {
     }
 }
 
-enum Circuit { Full, Short, Unknown }
-
-fn circuit_from_a_neighbor_of(mat: const Matrix<cid>&, ij0: IJ) -> Circuit {
-    let ijs: IJ[..3] = [ij0];
-    for d: direction in 4 { // Add those not immediately connected to ij0
-        // Could be even shorter if the two ij1s are 2 steps away
-        let ij1 = ij0 + d4[d];
-        let idx = mat.getx(ij1);
-        guard !(idx.is('#') || idx.is('.') || i2ds[idx].contains(d.opposite()));
-        ijs.push(ij1);
-    }
-    let visited = Matrix<bool> { mat.a.map() { false }, mat.m, mat.n };
-    for ij1 in ijs {
-        guard !visited.get(ij1);
-        var ij = ij1;
-        var idx = mat.get8(ij);
-        var d = i2ds[idx][0];
-        while !idx.is('.') {
-            if visited.get(ij) {
-                if ij != ij1 {
-                    break;
-                }
-                for v, k in visited.a {
-                    let idx = mat.a[k] % 8;
-                    if !(v || idx.is('#')) {
-                        return Circuit.Short;
-                    }
-                }
-                return Circuit.Full;
-            }
-            visited.set(ij, true);
-            ij += d4[d];
-            idx = mat.get8(ij);
-            let d2 = i2ds[idx];
-            d = if d2[0] == d.opposite() { d2[1] } else { d2[0] };
+fn forward(mat: const Matrix<cid>&, ij0: IJ, d0: direction) -> IJ, direction, matsize {
+    var d = d0;
+    var ij = ij0 + d4[d];
+    var idx = mat.get8(ij);
+    var step: matsize = 1;
+    while !(ij == ij0 || idx.is('.')) {
+        let d2 = i2ds[idx];
+        match (d2.find_index() { it == d.opposite() }) {
+            0 => { d = d2[1]; },
+            1 => { d = d2[0]; },
+            _ => { return ij0, -1, -1 }, // Could happen when mat is ill-defined
         }
+        ij += d4[d];
+        idx = mat.get8(ij);
+        step++;
     }
-    Circuit.Unknown
+    return ij, d, step;
 }
 
+enum Circuit { Full, Short, Unknown }
+
 fn undamage_all(mat: Matrix<cid>&) {
-    // Assume the top-left is 'F'. Start there and go to the right
-    const sij = IJ { 0, 0 };
-    const sd: direction = 2;
-    if mat.circuit_from_a_neighbor_of(sij) == Circuit.Full { return; }
-    recursive fn traverse(ij: IJ, d: direction, offset: cid) -> bool {
+    let steps = mat.a.fold(0 as matsize) { acc, idx => if idx.is('#') { acc } else { acc + 1 } };
+    fn circuit_from_a_neighbor_of(mat: const Matrix<cid>&, ij0: IJ) -> Circuit {
+        let ijs: IJ[..3] = [ij0];
+        for d: direction in 4 { // Add those not immediately connected to ij0
+            // Could be even shorter if the two ij1s are 2 steps away
+            let ij1 = ij0 + d4[d];
+            let idx = mat.getx(ij1);
+            guard !(idx.is('#') || idx.is('.') || i2ds[idx].contains(d.opposite()));
+            ijs.push(ij1);
+        }
+        for ij1 in ijs {
+            let idx = mat.get8(ij1);
+            let d1 = i2ds[idx][0];
+            let ij, _, step = mat.forward(ij1, d1);
+            if ij == ij1 {
+                return if step == steps { Circuit.Full } else { Circuit.Short };
+            }
+        }
+        Circuit.Unknown
+    }
+    recursive fn traverse(ij0: IJ, d0: direction, offset: cid) -> bool {
         // true iff an entire circuit has been made
-        let ijd = ij + d4[d];
-        let idx = mat.get8(ijd);
+        let ij, d, step = mat.forward(ij0, d0);
+        if ij == ij0 {
+            return step == steps;
+        }
         let od = d.opposite();
-        for dd in i2ds[idx] {
-            guard dd != od;
-            if idx.is('.') {
-                guard i2ds[mat.getx(ijd + d4[dd])].contains(dd.opposite());
-                let o8 = offset + 8;
-                mat.set(ijd, d22i(od, dd) + o8);
-                mat.undamage(o8);
-                match mat.circuit_from_a_neighbor_of(ijd) {
-                    Full => {
-                        return true;
-                    },
-                    Short => {},
-                    Unknown => {
-                        if traverse(ijd, dd, o8) {
-                            return true;
-                        }
-                    },
-                }
-                for &jdx in mat.a {
-                    if jdx >= o8 {
-                        jdx = c2i['.'];
-                    }
-                }
-            } else {
-                if traverse(ijd, dd, offset) { // Don't move one step at a time; move forward until '.'
+        for dd: direction in 4 {
+            guard dd != od && i2ds[mat.getx(ij + d4[dd])].contains(dd.opposite());
+            let o8 = offset + 8;
+            mat.set(ij, d22i(od, dd) + o8);
+            mat.undamage(o8);
+            match mat.circuit_from_a_neighbor_of(ij) {
+                Full => {
                     return true;
+                },
+                Short => {},
+                Unknown => {
+                    if traverse(ij, dd, o8) {
+                        return true;
+                    }
+                },
+            }
+            // The following works instead of the match
+            // if traverse(ij, dd, o8) {
+            //     return true;
+            // }
+            for &jdx in mat.a {
+                if jdx >= o8 {
+                    jdx = c2i['.'];
                 }
             }
         }
         false
     }
-    traverse(sij, sd, 0);
+    // Assume the top-left is 'F'. Start there and go to the right
+    traverse(IJ { 0, 0 }, 2, 0);
 }
 
 fn common(input: const u8[:], fill: bool) -> u8[>..] {
