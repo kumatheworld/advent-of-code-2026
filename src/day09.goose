@@ -194,8 +194,12 @@ fn undamage_all(mat: Matrix<cid>&) {
             return step == steps;
         }
         let od = d.opposite();
+        let ds: direction[..3] = [];
         for dd: direction in 4 {
             guard dd != od && i2ds[mat.getx(ij + d4[dd])].contains(dd.opposite());
+            ds.push(dd);
+        }
+        for dd, k in ds {
             let o8 = offset + 8;
             mat.set(ij, d22i(od, dd) + o8);
             mat.undamage(o8);
@@ -214,6 +218,7 @@ fn undamage_all(mat: Matrix<cid>&) {
             // if traverse(ij, dd, o8) {
             //     return true;
             // }
+            guard k < ds.len - 1; // No need to clean mat if k == ds.len - 1
             for &jdx in mat.a {
                 if jdx >= o8 {
                     jdx = c2i['.'];
