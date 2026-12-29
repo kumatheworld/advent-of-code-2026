@@ -33,7 +33,7 @@ fn set<T>(mat: Matrix<T>&, ij: IJ, x: T) {
     mat.set(ij.i, ij.j, x)
 }
 
-fn pprint<F>(mat: const Matrix<T>&) {
+fn pprint<T, F>(mat: const Matrix<T>&) {
     let s: u8[>..] = "";
     var idx = 0;
     for i in mat.m {
