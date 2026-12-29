@@ -49,7 +49,7 @@ fn pprint<T, F>(mat: const Matrix<T>&, lo: IJ = IJ { 0, 0 }, hi: IJ = IJ { -1, -
     let s: u8[>..] = "";
     let hi = if hi == (IJ { -1, -1 }) { IJ { mat.m, mat.n } } else { hi };
     for i in lo.i..hi.i {
-        for j in lo.i..hi.j {
+        for j in lo.j..hi.j {
             s.push(F(mat.get(i, j)));
         }
         s.push('\n');
