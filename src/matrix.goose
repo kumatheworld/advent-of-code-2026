@@ -45,19 +45,18 @@ fn set<T>(mat: Matrix<T>&, ij: IJ, x: T) {
     mat.set(ij.i, ij.j, x)
 }
 
-fn pprint<T, F>(mat: const Matrix<T>&) {
+fn pprint<T, F>(mat: const Matrix<T>&, lo: IJ = IJ { 0, 0 }, hi: IJ = IJ { -1, -1 }) {
     let s: u8[>..] = "";
-    var idx = 0;
-    for i in mat.m {
-        for j in mat.n {
-            s.push(F(mat.a[idx]));
-            idx++;
+    let hi = if hi == (IJ { -1, -1 }) { IJ { mat.m, mat.n } } else { hi };
+    for i in lo.i..hi.i {
+        for j in lo.i..hi.j {
+            s.push(F(mat.get(i, j)));
         }
         s.push('\n');
     }
     print(s[..s.len - 1]);
 }
 
-fn pprint(mat: const Matrix<bool>&) {
-    mat.pprint() { if it { 'o' } else { 'x' } };
+fn pprint(mat: const Matrix<bool>&, lo: IJ = IJ { 0, 0 }, hi: IJ = IJ { 0, 0 }) {
+    mat.pprint(lo, hi) { if it { 'o' } else { 'x' } };
 }
