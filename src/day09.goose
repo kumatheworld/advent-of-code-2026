@@ -1,3 +1,4 @@
+import dictionary;
 import .aoc.template;
 import .matrix;
 namespace day09;
@@ -18,8 +19,8 @@ fn is(idx: cid, c: u8) -> bool {
     idx == c2i[c]
 }
 
-fn pprints(mat: const Matrix<cid>&) { // pprint clashes
-    mat.pprint() { symbols[it % 8] };
+fn pprints(mat: const Matrix<cid>&, lo: IJ = IJ { 0, 0 }, hi: IJ = IJ { -1, -1 }) { // pprint clashes
+    mat.pprint(lo, hi) { symbols[it % 8] };
 }
 
 const lurds = [ // What each symbol in the position looks like to the center
@@ -71,9 +72,9 @@ fn _get_d2i2i() -> cid[6] { // Where you can go next from each symbol
     d2i2i
 }
 const _d2i2i = _get_d2i2i();
-fn d22i(od: direction, dd: direction) -> cid {
-    let dad = od + dd;
-    let d2i = if min(od, dd) == 0 { dad - 1 } else { dad };
+fn d22i(d0: direction, d1: direction) -> cid {
+    let dd = d0 + d1;
+    let d2i = if min(d0, d1) == 0 { dd - 1 } else { dd };
     _d2i2i[d2i]
 }
 
@@ -115,16 +116,7 @@ fn undamage_ij(mat: Matrix<cid>&, ij: IJ, lurd: cid[4], offset: cid = 0) { // Co
     false
 }
 
-fn undamage(mat: Matrix<cid>&, offset: cid = 0) {
-    var ijs: IJ[>..] = [];
-    for i in mat.m {
-        for j in mat.n {
-            let ij = IJ { i, j };
-            if mat.get8(ij).is('.') {
-                ijs.push(ij);
-            }
-        }
-    }
+fn undamage_from(mat: Matrix<cid>&, ijs: IJ[>..]&, offset: cid = 0) { // ijs's type doesn't look good
     while ijs.len > 0 {
         let ijs_new: IJ[>..] = [];
         for ij in ijs {
@@ -145,7 +137,22 @@ fn undamage(mat: Matrix<cid>&, offset: cid = 0) {
     }
 }
 
-fn forward(mat: const Matrix<cid>&, ij0: IJ, d0: direction) -> IJ, direction, matsize {
+fn undamage(mat: Matrix<cid>&, offset: cid = 0) {
+    var ijs: IJ[>..] = [];
+    for i in mat.m {
+        for j in mat.n {
+            let ij = IJ { i, j };
+            if mat.get8(ij).is('.') {
+                ijs.push(ij);
+            }
+        }
+    }
+    mat.undamage_from(ijs, offset);
+}
+
+enum Circuit { Full, Short, Unknown }
+
+fn forward(mat: const Matrix<cid>&, ij0: IJ, d0: direction, steps: matsize) -> Circuit {
     var d = d0;
     var ij = ij0 + d4[d];
     var idx = mat.get8(ij);
@@ -155,80 +162,91 @@ fn forward(mat: const Matrix<cid>&, ij0: IJ, d0: direction) -> IJ, direction, ma
         match (d2.find_index() { it == d.opposite() }) {
             0 => { d = d2[1]; },
             1 => { d = d2[0]; },
-            _ => { return ij0, -1, -1 }, // Could happen when mat is ill-defined
+            _ => { return Circuit.Short }, // Could happen when mat is ill-formed?
         }
         ij += d4[d];
         idx = mat.get8(ij);
         step++;
     }
-    return ij, d, step;
+    if ij == ij0 {
+        if step == steps { Circuit.Full } else { Circuit.Short }
+    } else {
+        Circuit.Unknown
+    }
 }
 
-enum Circuit { Full, Short, Unknown }
+type matids = dictionary<matsize, bool>; // Wish IJ were hashable
+
+recursive fn visit_dot(mat: const Matrix<cid>&, dots: matids&, k: matsize) {
+    if mat.a[k].is('.') && (dots.get(k) == null) {
+        mat.discover_damaged_cluster(dots, k);
+    }
+}
+
+recursive fn discover_damaged_cluster(mat: const Matrix<cid>&, dots: matids&, k: matsize) {
+    dots.insert(k, true);
+    let i = k / mat.n;
+    let j = k % mat.n;
+    if j > 0 { mat.visit_dot(dots, k - 1) }; // left
+    if i > 0 { mat.visit_dot(dots, k - mat.n) }; // top
+    if j < mat.n - 1 { mat.visit_dot(dots, k + 1) }; // right
+    if i < mat.m - 1 { mat.visit_dot(dots, k + mat.n) }; // bottom
+}
+
+recursive fn undamage_cluster(mat: Matrix<cid>&, ijs: IJ[:], ij0: IJ, steps: matsize, offset: cid = 8) -> bool {
+    let d0: direction = if i2ds[mat.getx(ij0 + d4[0])].contains(2) { 0 } else { 1 };
+    for d1: direction in 2..4 {
+        mat.set(ij0, d22i(d0, d1) + offset);
+        let ij1 = ij0 + d4[5 - d1]; // one not directly connected from ij0
+        block {
+            let neighbors: IJ[>..] = [ij0 + d4[d1], ij1];
+            mat.undamage_from(neighbors, offset);
+        }
+        let nbs: IJ[2]          = [ij0, ij1];
+        let ds:  direction[..2] = [d1];
+        if !mat.get8(ij1).is('.') {
+            ds.push(i2ds[mat.get8(ij1)][0]); // Either direction works
+        }
+        var unknown = true;
+        for d, k in ds {
+            let circuit = mat.forward(nbs[k], d, steps);
+            match circuit {
+                Full => { return true; },
+                Short => { unknown = false; break; },
+                Unknown => {},
+            }
+        }
+        if unknown {
+            let ij0_ = ijs.find() { mat.get8(it).is('.') };
+            if ij0_ == null || mat.undamage_cluster(ijs, ij0_, steps, offset + 8) {
+                return true;
+            }
+        }
+        for ij in ijs { // Clean the assumed map
+            guard mat.get(ij) >= offset;
+            mat.set(ij, c2i['.']);
+        }
+    }
+    false
+}
 
 fn undamage_all(mat: Matrix<cid>&) {
     let steps = mat.a.fold(0 as matsize) { acc, idx => if idx.is('#') { acc } else { acc + 1 } };
-    fn circuit_from_a_neighbor_of(mat: const Matrix<cid>&, ij0: IJ) -> Circuit {
-        let ijs: IJ[..3] = [ij0];
-        for d: direction in 4 { // Add those not immediately connected to ij0
-            // Could be even shorter if the two ij1s are 2 steps away
-            let ij1 = ij0 + d4[d];
-            let idx = mat.getx(ij1);
-            guard !(idx.is('#') || idx.is('.') || i2ds[idx].contains(d.opposite()));
-            ijs.push(ij1);
+    loop {
+        let k0 = mat.a.find_index() { it.is('.') } as matsize;
+        if k0 == -1 {
+            break;
         }
-        for ij1 in ijs {
-            let idx = mat.get8(ij1);
-            let d1 = i2ds[idx][0];
-            let ij, _, step = mat.forward(ij1, d1);
-            if ij == ij1 {
-                return if step == steps { Circuit.Full } else { Circuit.Short };
-            }
+        var ij0 = mat.k2ij(k0);
+        let dots = matids {};
+        mat.discover_damaged_cluster(dots, k0);
+        let ijs: IJ[>..] = []; // Want to declare this as IJ[] but do we have to create another function?
+        dots.each() { k, _ =>
+            ijs.push(mat.k2ij(k));
         }
-        Circuit.Unknown
+        ijs.sort() { a, b => a.i < b.i || a.i == b.i && a.j < b.j };
+        mat.undamage_cluster(ijs, ij0, steps);
     }
-    recursive fn traverse(ij0: IJ, d0: direction, offset: cid) -> bool {
-        // true iff an entire circuit has been made
-        let ij, d, step = mat.forward(ij0, d0);
-        if ij == ij0 {
-            return step == steps;
-        }
-        let od = d.opposite();
-        let ds: direction[..3] = [];
-        for dd: direction in 4 {
-            guard dd != od && i2ds[mat.getx(ij + d4[dd])].contains(dd.opposite());
-            ds.push(dd);
-        }
-        for dd, k in ds {
-            let o8 = offset + 8;
-            mat.set(ij, d22i(od, dd) + o8);
-            mat.undamage(o8);
-            match mat.circuit_from_a_neighbor_of(ij) {
-                Full => {
-                    return true;
-                },
-                Short => {},
-                Unknown => {
-                    if traverse(ij, dd, o8) {
-                        return true;
-                    }
-                },
-            }
-            // The following works instead of the match
-            // if traverse(ij, dd, o8) {
-            //     return true;
-            // }
-            guard k < ds.len - 1; // No need to clean mat if k == ds.len - 1
-            for &jdx in mat.a {
-                if jdx >= o8 {
-                    jdx = c2i['.'];
-                }
-            }
-        }
-        false
-    }
-    // Assume the top-left is 'F'. Start there and go to the right
-    traverse(IJ { 0, 0 }, 2, 0);
 }
 
 fn common(input: const u8[:], fill: bool) -> u8[>..] {
