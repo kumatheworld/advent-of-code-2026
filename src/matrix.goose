@@ -17,12 +17,24 @@ fn read_matrix<T, F>(input: const u8[:]) -> Matrix<T> {
     Matrix<T> { a, m, n }
 }
 
+fn k2ij<T>(mat: const Matrix<T>&, k: matsize) -> IJ {
+    IJ { k / mat.n, k % mat.n }
+}
+
+fn ij2k<T>(mat: const Matrix<T>&, i: matsize, j: matsize) -> matsize {
+    mat.n * i + j
+}
+
+fn ij2k<T>(mat: const Matrix<T>&, ij: IJ) -> matsize {
+    mat.ij2k(ij.i, ij.j)
+}
+
 fn get<T>(mat: const Matrix<T>&, i: matsize, j: matsize) -> T {
-    mat.a[mat.m * i + j]
+    mat.a[mat.ij2k(i, j)]
 }
 
 fn set<T>(mat: Matrix<T>&, i: matsize, j: matsize, x: T) {
-    mat.a[mat.m * i + j] = x;
+    mat.a[mat.ij2k(i, j)] = x;
 }
 
 fn get<T>(mat: const Matrix<T>&, ij: IJ) -> T {
