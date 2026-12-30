@@ -57,13 +57,6 @@ fn _get_i2ms() -> i64[8] {
 }
 const i2ms = _get_i2ms();
 
-type direction = i8; // left, up, right, bottom
-const d4 = [IJ { 0, -1 }, IJ { -1, 0 }, IJ { 0, 1 }, IJ { 1, 0 }];
-
-fn opposite(d: direction) -> direction {
-    (d + 2) % 4
-}
-
 fn _get_i2ds() -> direction[..4][8] { // Where you can go next from each symbol
     let i2ds: direction[..4][8] = [[]; 8];
     i2ds[c2i['#']] = [];

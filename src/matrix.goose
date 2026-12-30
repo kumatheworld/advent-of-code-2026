@@ -60,3 +60,10 @@ fn pprint<T, F>(mat: const Matrix<T>&, lo: IJ = IJ { 0, 0 }, hi: IJ = IJ { -1, -
 fn pprint(mat: const Matrix<bool>&, lo: IJ = IJ { 0, 0 }, hi: IJ = IJ { 0, 0 }) {
     mat.pprint(lo, hi) { if it { 'o' } else { 'x' } };
 }
+
+type direction = i8; // left, up, right, bottom
+const d4 = [IJ { 0, -1 }, IJ { -1, 0 }, IJ { 0, 1 }, IJ { 1, 0 }];
+
+fn opposite(d: direction) -> direction {
+    (d + 2) % 4
+}
