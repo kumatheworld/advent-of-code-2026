@@ -3,7 +3,7 @@ import .aoc.template;
 import .matrix;
 namespace day09;
 
-type cid = i64; // Could be smaller
+type cid = i64;
 const symbols: u8[8] = "#.|-F7LJ";
 
 fn _get_c2i() -> cid[256] {
@@ -21,6 +21,20 @@ fn is(idx: cid, c: u8) -> bool {
 
 fn pprints(mat: const Matrix<cid>&, lo: IJ = IJ { 0, 0 }, hi: IJ = IJ { -1, -1 }) { // pprint clashes
     mat.pprint(lo, hi) { symbols[it % 8] };
+}
+
+fn pprints_around(mat: const Matrix<cid>&, ijs: IJ[:]) {
+    var lo_i: matsize = mat.m - 1;
+    var lo_j: matsize = mat.n - 1;
+    var hi_i: matsize = 0;
+    var hi_j: matsize = 0;
+    for ij in ijs {
+        if ij.i < lo_i { lo_i = ij.i; }
+        if ij.j < lo_j { lo_j = ij.j; }
+        if ij.i > hi_i { hi_i = ij.i; }
+        if ij.j > hi_j { hi_j = ij.j; }
+    }
+    mat.pprint(IJ { max(lo_i - 1, 0), max(lo_j - 1, 0) }, IJ { min(hi_i + 2, mat.m), min(hi_j + 2, mat.n) }) { symbols[it % 8] };
 }
 
 const lurds = [ // What each symbol in the position looks like to the center
@@ -92,13 +106,28 @@ fn getx(mat: const Matrix<cid>&, ij: IJ) -> cid { // An extended matrix can avoi
     }
 }
 
-fn undamage_ij(mat: Matrix<cid>&, ij: IJ, lurd: cid[4], offset: cid = 0) { // Could the following 2 patterns be unified?
+const bufsize = 16;
+
+fn mask_sol(idx: cid) -> cid {
+    -(1 << bufsize) & idx
+}
+
+fn mask_buf(idx: cid) -> cid {
+    ((1 << bufsize) - 1) & idx
+}
+
+fn setbuf(mat: Matrix<cid>&, ij: IJ, x: cid) {
+    let idx .= mat.a[mat.ij2k(ij)];
+    idx = idx.mask_sol() | x;
+}
+
+fn undamage_ij(mat: Matrix<cid>&, ij: IJ, lurd: cid[4], offset: cid = 0) -> bool { // Could the following 2 patterns be unified?
     // |-
     for d0, k in lurd[..2] {
         guard !d0.is('.');
         let d2 = lurd[k + 2];
         if d0 == d2 {
-            mat.set(ij, d0 + offset);
+            mat.setbuf(ij, offset + d0);
             return true;
         }
     }
@@ -108,7 +137,7 @@ fn undamage_ij(mat: Matrix<cid>&, ij: IJ, lurd: cid[4], offset: cid = 0) { // Co
         let d1 = lurd[(k + 1) % lurd.len];
         guard !d1.is('.');
         if d0 != d1 {
-            mat.set(ij, J7FL[if d0.is('-') { k } else { k.opposite() }] + offset);
+            mat.setbuf(ij, offset + J7FL[if d0.is('-') { k } else { k.opposite() }]);
             return true;
         }
     }
@@ -158,11 +187,14 @@ fn forward(mat: const Matrix<cid>&, ij0: IJ, d0: direction, steps: matsize) -> C
     var idx = mat.get8(ij);
     var step: matsize = 1;
     while !(ij == ij0 || idx.is('.')) {
+        if idx.is('#') { // Can happen if '.'s are replaced by '#'s
+            return Circuit.Unknown
+        }
         let d2 = i2ds[idx];
         match (d2.find_index() { it == d.opposite() }) {
             0 => { d = d2[1]; },
             1 => { d = d2[0]; },
-            _ => { return Circuit.Short }, // Could happen when mat is ill-formed?
+            _ => { return Circuit.Short }, // Could happen when mat is ill-formed
         }
         ij += d4[d];
         idx = mat.get8(ij);
@@ -193,10 +225,13 @@ recursive fn discover_damaged_cluster(mat: const Matrix<cid>&, dots: matids&, k:
     if i < mat.m - 1 { mat.visit_dot(dots, k + mat.n) }; // bottom
 }
 
-recursive fn undamage_cluster(mat: Matrix<cid>&, ijs: IJ[:], ij0: IJ, steps: matsize, offset: cid = 8) -> bool {
+recursive fn undamage_cluster(mat: Matrix<cid>&, ijs: IJ[:], ij0: IJ, steps: matsize, sol: i8&, offset: cid = 8) {
+    // Encode all possible solutions in bits in the following format at each ij:
+    // [sol n-1]...[sol 1][sol 0][bufsize]
+    // At each ij, each solution is in 3 bits
     let d0: direction = if i2ds[mat.getx(ij0 + d4[0])].contains(2) { 0 } else { 1 };
     for d1: direction in 2..4 {
-        mat.set(ij0, d22i(d0, d1) + offset);
+        mat.setbuf(ij0, offset + d22i(d0, d1));
         let ij1 = ij0 + d4[5 - d1]; // one not directly connected from ij0
         block {
             let neighbors: IJ[>..] = [ij0 + d4[d1], ij1];
@@ -211,27 +246,35 @@ recursive fn undamage_cluster(mat: Matrix<cid>&, ijs: IJ[:], ij0: IJ, steps: mat
         for d, k in ds {
             let circuit = mat.forward(nbs[k], d, steps);
             match circuit {
-                Full => { return true; },
+                Full => { return from undamage_all; },
                 Short => { unknown = false; break; },
                 Unknown => {},
             }
         }
         if unknown {
-            let ij0_ = ijs.find() { mat.get8(it).is('.') };
-            if ij0_ == null || mat.undamage_cluster(ijs, ij0_, steps, offset + 8) {
-                return true;
+            let ij0_next = ijs.find() { mat.get8(it).is('.') };
+            if ij0_next == null { // Potential solution
+                for ij in ijs {
+                    let idx .= mat.a[mat.ij2k(ij)];
+                    idx = (idx.mask_sol() << 3) | ((idx % 8) << bufsize) | idx.mask_buf();
+                }
+                sol++;
+            } else {
+                mat.undamage_cluster(ijs, ij0_next, steps, sol, offset + 8)
             }
         }
         for ij in ijs { // Clean the assumed map
-            guard mat.get(ij) >= offset;
-            mat.set(ij, c2i['.']);
+            guard mat.get(ij).mask_buf() >= offset;
+            mat.setbuf(ij, c2i['.']);
         }
     }
-    false
 }
 
 fn undamage_all(mat: Matrix<cid>&) {
     let steps = mat.a.fold(0 as matsize) { acc, idx => if idx.is('#') { acc } else { acc + 1 } };
+    let ijss:   IJ[>..]  = [];
+    let ijsids: i64[>..] = [0];
+    // Round 1: Find solutions in damaged clusters and update mat those with unique solutions
     loop {
         let k0 = mat.a.find_index() { it.is('.') } as matsize;
         if k0 == -1 {
@@ -245,8 +288,82 @@ fn undamage_all(mat: Matrix<cid>&) {
             ijs.push(mat.k2ij(k));
         }
         ijs.sort() { a, b => a.i < b.i || a.i == b.i && a.j < b.j };
-        mat.undamage_cluster(ijs, ij0, steps);
+        let sol: i8 = 0; // let works?
+        mat.undamage_cluster(ijs, ij0, steps, sol);
+        match sol {
+            0 => { abort(str("No solution in the cluster that includes ", ij0)) },
+            1 => { // Single solution: set the only solution
+                for ij in ijs {
+                    mat.a[mat.ij2k(ij)] >>= bufsize;
+                }
+            },
+            _ => { // Multiple solutions: temporarily set the symbols to '#' while preserving the solutions
+                // undamage_cluster() should be stopped right after finding the second solution but I'm lazy
+                for ij in ijs {
+                    mat.set(ij, c2i['#']);
+                }
+                ijss.append(ijs);
+                ijsids.push(ijsids[ijsids.len - 1] + ijs.len);
+            },
+        }
     }
+    // Round 2: Iterate until independent single clusters are gone
+    guard ijsids.len > 1;
+    let ijsidsids: i64[>..<] = [];
+    for k in ijsids.len - 1 {
+        ijsidsids.push(k);
+    }
+    var updated = true;
+    let sols: i8[>..<] = [];
+    while updated {
+        updated = false;
+        var k = 0;
+        sols.clear();
+        while k < ijsidsids.len {
+            let ijs = ijss[ijsids[ijsidsids[k]]..ijsids[ijsidsids[k] + 1]];
+            let ij0 = ijs[0];
+            for ij in ijs {
+                mat.set(ij, c2i['.']);
+            }
+            let sol: i8 = 0;
+            mat.undamage_cluster(ijs, ij0, steps, sol);
+            match sol { // Too much overlap with Round 1: Can we shorten it?
+                0 => { abort(str("No solution in the cluster that includes ", ij0)) },
+                1 => {
+                    for ij in ijs {
+                        mat.a[mat.ij2k(ij)] >>= bufsize;
+                    }
+                    updated = true;
+                    ijsidsids.swap_remove(k);
+                },
+                _ => { k++; },
+            }
+            sols.push(sol);
+        }
+    }
+    // Round 3: Find a solution
+    // Here I'm doing brute force but it can be more efficient
+    // Assume the top-left is 'F' and go to the right
+    const sij = IJ { 0, 0 };
+    const sd: direction = 2;
+    recursive fn brute_force(k: i64) {
+        if k == ijsidsids.len {
+            match mat.forward(sij, sd, steps) {
+                Full => { return from undamage_all; },
+                Short => { return },
+                Unknown => { abort("Map not filled"); },
+            }
+        }
+        let ijs = ijss[ijsids[ijsidsids[k]]..ijsids[ijsidsids[k] + 1]];
+        for s in sols[k] {
+            for ij in ijs {
+                let idx .= mat.a[mat.ij2k(ij)];
+                idx = idx.mask_sol() | (idx.mask_sol() >> (3 * s + bufsize)).mask_buf();
+            }
+            brute_force(k + 1);
+        }
+    }
+    brute_force(0);
 }
 
 fn common(input: const u8[:], fill: bool) -> u8[>..] {
