@@ -68,10 +68,10 @@ fn bfs2(mat: const Matrix<u8>&, robots0: IJ[:], width: matsize) -> i64 {
         }
         ijs
     }
-    let robots_serial = robots0.serialize();
-    let positions = dictionary<i64, bool> {};
-    positions.insert(robots_serial, false);
-    var serials: i64[>..] = [robots_serial];
+    let serial0 = robots0.serialize();
+    let visited = dictionary<i64, bool> {};
+    visited.insert(serial0, true);
+    var serials: i64[>..] = [serial0];
     var step = 0;
     loop {
         step += 1;
@@ -88,11 +88,10 @@ fn bfs2(mat: const Matrix<u8>&, robots0: IJ[:], width: matsize) -> i64 {
                     if mat.get(robot) != 'S' { break; }
                     if k == robots0.len - 1 { return step; }
                 }
-                let robots_new_serial = robots_new.serialize();
-                assert(robots_new_serial.deserialize() == robots_new);
-                guard positions.get(robots_new_serial) == null;
-                serials_next.push(robots_new_serial);
-                positions.insert(robots_new_serial, false);
+                let serial_new = robots_new.serialize();
+                guard visited.get(serial_new) == null;
+                serials_next.push(serial_new);
+                visited.insert(serial_new, true);
             }
         }
         serials = serials_next.copy();
