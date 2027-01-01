@@ -68,17 +68,19 @@ fn bfs2(mat: const Matrix<u8>&, robots0: IJ[:], width: matsize) -> i64 {
         }
         ijs
     }
+    let d4rev = [d4[3], d4[2], d4[1], d4[0]]; // Speeds up the last round of search
     let serial0 = robots0.serialize();
-    let visited = dictionary<i64, bool> {};
-    visited.insert(serial0, true);
     var serials: i64[>..] = [serial0];
+    var v1 = dictionary<i64, bool> {}; // visited 0~1 step before
+    var v2 = dictionary<i64, bool> {}; // visited 2 steps before
+    v1.insert(serial0, true);
     var step = 0;
     loop {
         step += 1;
         let serials_next: i64[>..] = [];
         for serial in serials {
             let robots = serial.deserialize();
-            for d in d4 {
+            for d in d4rev {
                 let robots_new: IJ[>..] = [];
                 for robot in robots {
                     let ijd = robot + d;
@@ -89,11 +91,13 @@ fn bfs2(mat: const Matrix<u8>&, robots0: IJ[:], width: matsize) -> i64 {
                     if k == robots0.len - 1 { return step; }
                 }
                 let serial_new = robots_new.serialize();
-                guard visited.get(serial_new) == null;
+                guard v1.get(serial_new) == null && v2.get(serial_new) == null;
+                v1.insert(serial_new, true);
                 serials_next.push(serial_new);
-                visited.insert(serial_new, true);
             }
         }
+        v2 = v1.copy();
+        v1.clear();
         serials = serials_next.copy();
     }
     -1
