@@ -1,6 +1,8 @@
 import .aoc.template;
 namespace day11;
 
+const year = 2026;
+
 fn process_instruction(acc: i64&, words: const u8[:][:]) {
     match words[3][0] {
         '+' => { acc += words[4].parse_int(); },
@@ -10,18 +12,14 @@ fn process_instruction(acc: i64&, words: const u8[:][:]) {
 }
 
 fn part1(input: const u8[:]) -> u8[>..] {
-    var acc = 2026;
+    var acc = year;
     input.trim().each_split('\n') {
         let words = it.words();
         match words.len {
-            5 => { match words[3][0] {
-                '+' => { acc += words[4].parse_int(); },
-                '-' => { acc = words[2].parse_int() - acc; },
-                _ => { abort(str("Unexpected instruction: ", it)) },
-            } },
+            5 => { process_instruction(acc, words); },
             9 => { match words[7][0] {
-                '<' => { if acc < words[8].parse_int() { acc.process_instruction(words) } },
-                '>' => { if acc > words[8].parse_int() { acc.process_instruction(words) } },
+                '<' => { if acc < words[8].parse_int() { acc.process_instruction(words); } },
+                '>' => { if acc > words[8].parse_int() { acc.process_instruction(words); } },
                 _ => { abort(str("Unexpected conditional expression: ", it)) },
             } },
             _ => { abort(str("Unexpected expression: ", it)) },
